@@ -19,6 +19,7 @@
 
 - [x] Keep the existing desktop research dashboard while making the capture surface the focal area, with responsive mobile controls and accessible labels.
 - [x] Add a visually attractive night-mode toggle with `aria-pressed` state and persisted theme preference; provide a readable alternate theme without breaking the dark default.
+- [x] Add a cohesive 3D visual layer across the dashboard with animated depth, aurora colour fields, holographic hand-stage rings, glass-like surfaces, richer cyan/violet accents, and reduced-motion fallbacks.
 
 ## Model transparency and delivery
 
