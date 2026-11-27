@@ -94,6 +94,17 @@ function friendlyError(error: unknown) {
   return error instanceof Error ? error.message : 'Something went wrong while starting local inference.'
 }
 
+function averagePredictions(predictions: ModelPrediction[]): ModelPrediction {
+  const probabilities = new Float32Array(predictions[0]?.probabilities.length ?? 0)
+  predictions.forEach((prediction) => prediction.probabilities.forEach((value, index) => { probabilities[index] += value }))
+  probabilities.forEach((_value, index) => { probabilities[index] /= predictions.length })
+  let index = 0
+  for (let candidate = 1; candidate < probabilities.length; candidate += 1) {
+    if (probabilities[candidate] > probabilities[index]) index = candidate
+  }
+  return { index, label: String(index), confidence: probabilities[index] ?? 0, probabilities }
+}
+
 function App() {
   const [activeNav, setActiveNav] = useState('overview')
   const [language, setLanguage] = useState<Language>('en')
@@ -108,6 +119,7 @@ function App() {
   const [errorMessage, setErrorMessage] = useState('')
   const [processing, setProcessing] = useState(false)
   const [previewUrl, setPreviewUrl] = useState('')
+  const [previewKind, setPreviewKind] = useState<'image' | 'video'>('image')
   const [training, setTraining] = useState(false)
   const [trainProgress, setTrainProgress] = useState(100)
 
@@ -174,10 +186,11 @@ function App() {
     setCameraStatus('idle')
   }
 
-  function setPreview(url: string) {
+  function setPreview(url: string, kind: 'image' | 'video' = 'image') {
     if (previewUrlRef.current && previewUrlRef.current !== url) URL.revokeObjectURL(previewUrlRef.current)
     previewUrlRef.current = url
     setPreviewUrl(url)
+    setPreviewKind(kind)
     setViewMode('preview')
   }
 
@@ -280,6 +293,70 @@ function App() {
     }
   }
 
+  function seekVideo(video: HTMLVideoElement, time: number) {
+    return new Promise<void>((resolve, reject) => {
+      const cleanup = () => {
+        video.removeEventListener('seeked', onSeeked)
+        video.removeEventListener('error', onError)
+      }
+      const onSeeked = () => { cleanup(); resolve() }
+      const onError = () => { cleanup(); reject(new Error('The selected video could not be read.')) }
+      if (video.readyState >= 2 && Math.abs(video.currentTime - time) < 0.001) {
+        requestAnimationFrame(() => resolve())
+        return
+      }
+      video.addEventListener('seeked', onSeeked, { once: true })
+      video.addEventListener('error', onError, { once: true })
+      video.currentTime = time
+    })
+  }
+
+  function waitForVideoMetadata(video: HTMLVideoElement) {
+    return new Promise<void>((resolve, reject) => {
+      if (video.readyState >= 1) { resolve(); return }
+      video.addEventListener('loadedmetadata', () => resolve(), { once: true })
+      video.addEventListener('error', () => reject(new Error('The selected video could not be opened.')), { once: true })
+    })
+  }
+
+  async function processVideoBlob(blob: Blob) {
+    setProcessing(true)
+    setErrorMessage('')
+    setCaptureMessage('Sampling video frames and running the trained GRU locally…')
+    const temporaryUrl = URL.createObjectURL(blob)
+    const video = document.createElement('video')
+    video.preload = 'metadata'
+    video.muted = true
+    video.playsInline = true
+    video.src = temporaryUrl
+    try {
+      const { model, handLandmarker } = await ensureEngines()
+      await waitForVideoMetadata(video)
+      if (!video.videoWidth || !video.duration) throw new Error('The selected video has no readable frames.')
+      await handLandmarker.setOptions({ runningMode: 'VIDEO' })
+      const frameCount = Math.min(12, Math.max(1, Math.ceil(video.duration * 3)))
+      const predictions: ModelPrediction[] = []
+      for (let frame = 0; frame < frameCount; frame += 1) {
+        const time = frameCount === 1 ? 0 : (video.duration * frame) / (frameCount - 1)
+        await seekVideo(video, Math.min(time, Math.max(0, video.duration - 0.01)))
+        const result = handLandmarker.detectForVideo(video, Math.max(frame, Math.round(time * 1000)))
+        const hand = firstHand(result)
+        if (hand) predictions.push(model.predict(normalizeLandmarks(hand)))
+      }
+      if (!predictions.length) throw new Error('No hand was detected in the video. Try a brighter clip with one hand clearly visible.')
+      setPrediction(averagePredictions(predictions))
+      setCaptureMessage(`Video converted locally · ${predictions.length}/${frameCount} frames contained a hand`)
+    } catch (error) {
+      setErrorMessage(friendlyError(error))
+      setCaptureMessage('Could not convert this video.')
+    } finally {
+      video.removeAttribute('src')
+      video.load()
+      URL.revokeObjectURL(temporaryUrl)
+      setProcessing(false)
+    }
+  }
+
   async function capturePhoto() {
     const video = videoRef.current
     if (!video || video.readyState < 2 || !video.videoWidth) return
@@ -290,7 +367,7 @@ function App() {
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92))
     if (!blob) { setErrorMessage('This browser could not create a photo from the camera.'); return }
     stopCamera()
-    setPreview(URL.createObjectURL(blob))
+    setPreview(URL.createObjectURL(blob), 'image')
     await processImageBlob(blob)
   }
 
@@ -299,8 +376,10 @@ function App() {
     event.target.value = ''
     if (!file) return
     stopCamera()
-    setPreview(URL.createObjectURL(file))
-    await processImageBlob(file)
+    const kind = file.type.startsWith('video/') ? 'video' : 'image'
+    setPreview(URL.createObjectURL(file), kind)
+    if (kind === 'video') await processVideoBlob(file)
+    else await processImageBlob(file)
   }
 
   function clearRun() {
@@ -308,6 +387,7 @@ function App() {
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
     previewUrlRef.current = ''
     setPreviewUrl('')
+    setPreviewKind('image')
     setPrediction(null)
     setErrorMessage('')
     setCaptureMessage('Ready for a live hand sign.')
@@ -344,12 +424,12 @@ function App() {
               <div className="capture-body">
                 <div className="camera-viewport">
                   <video ref={videoRef} className={`camera-video ${viewMode === 'live' && (live || cameraStatus === 'starting') ? '' : 'is-hidden'}`} autoPlay playsInline muted aria-label="Live phone camera preview" />
-                  {viewMode === 'preview' && previewUrl ? <img className="media-preview" src={previewUrl} alt="Captured or selected hand sign" /> : !live && cameraStatus !== 'starting' ? <HandStage /> : null}
-                  <div className="camera-overlay-top"><span className={`camera-state ${live ? 'active' : ''}`}><i /> {cameraStatus === 'starting' ? 'STARTING' : live ? 'LIVE CAMERA' : viewMode === 'preview' ? 'PHOTO READY' : 'CAMERA OFF'}</span><span className="local-chip">NO UPLOAD</span></div>
+                  {viewMode === 'preview' && previewUrl ? previewKind === 'video' ? <video className="media-preview video-preview" src={previewUrl} controls playsInline muted aria-label="Selected sign video" /> : <img className="media-preview" src={previewUrl} alt="Captured or selected hand sign" /> : !live && cameraStatus !== 'starting' ? <HandStage /> : null}
+                  <div className="camera-overlay-top"><span className={`camera-state ${live ? 'active' : ''}`}><i /> {cameraStatus === 'starting' ? 'STARTING' : live ? 'LIVE CAMERA' : viewMode === 'preview' ? `${previewKind === 'video' ? 'VIDEO' : 'PHOTO'} READY` : 'CAMERA OFF'}</span><span className="local-chip">NO UPLOAD</span></div>
                   {processing && <div className="processing-pill"><span className="spinner" /> Running local model…</div>}
                   <div className="camera-overlay-bottom"><span className="status-dot" /> {captureMessage}</div>
                 </div>
-                <div className="sentence-panel"><div className="panel-label"><span>MODEL OUTPUT / CLASS CODE</span><span className="confidence"><span className="status-dot" /> {confidence}</span></div><div className="sentence-display">{prediction ? <span className="latest">শ্রেণি {outputCode}</span> : <span className="empty-output">Your local sign class will appear here.</span>}</div><div className="translation-line"><span>CODE</span> {prediction ? `class ${prediction.label.padStart(2, '0')} · numeric label from trained artifact` : 'Start camera or choose a gallery image'} <span className="translation-state">{prediction ? 'verified' : 'standby'}</span></div><div className="capture-controls"><button className={`primary-button ${live ? 'recording' : ''}`} onClick={live ? stopCamera : startCamera} disabled={(cameraStatus as CameraStatus) === 'starting' || processing}><Icon name={live ? 'stop' : 'camera'} size={16} /> {cameraStatus === 'starting' ? 'Starting…' : live ? 'Stop camera' : 'Start camera'}<span className="shortcut">⌘ ↵</span></button><button className="secondary-button" onClick={capturePhoto} disabled={!live || processing} title="Take a photo from the live camera"><Icon name="image" size={15} /> Capture</button></div><div className="media-actions"><button className="secondary-button" onClick={() => fileInputRef.current?.click()} disabled={processing}><Icon name="upload" size={15} /> Gallery image</button><input ref={fileInputRef} className="visually-hidden" type="file" accept="image/*" capture="environment" onChange={handleGalleryChange} /><button className="text-button reset-action" onClick={clearRun}><Icon name="refresh" size={14} /> Clear</button>{viewMode === 'preview' && live && <button className="text-button reset-action" onClick={() => setViewMode('live')}>Back to live</button>}</div>{errorMessage ? <div className="assistive-note error-note"><span className="note-icon"><Icon name="warning" size={11} /></span><span>{errorMessage}</span></div> : <div className="assistive-note"><span className="note-icon">i</span><span>Local only. This artifact returns a numeric class code; it does not contain a verified Bengali letter-to-word map.</span></div>}</div>
+                <div className="sentence-panel"><div className="panel-label"><span>MODEL OUTPUT / CLASS CODE</span><span className="confidence"><span className="status-dot" /> {confidence}</span></div><div className="sentence-display">{prediction ? <span className="latest">শ্রেণি {outputCode}</span> : <span className="empty-output">Your local sign class will appear here.</span>}</div><div className="translation-line"><span>CODE</span> {prediction ? `class ${prediction.label.padStart(2, '0')} · numeric label from trained artifact` : 'Start camera or choose a gallery image/video'} <span className="translation-state">{prediction ? 'verified' : 'standby'}</span></div><div className="capture-controls"><button className={`primary-button ${live ? 'recording' : ''}`} onClick={live ? stopCamera : startCamera} disabled={(cameraStatus as CameraStatus) === 'starting' || processing}><Icon name={live ? 'stop' : 'camera'} size={16} /> {cameraStatus === 'starting' ? 'Starting…' : live ? 'Stop camera' : 'Start camera'}<span className="shortcut">⌘ ↵</span></button><button className="secondary-button" onClick={capturePhoto} disabled={!live || processing} title="Take a photo from the live camera"><Icon name="image" size={15} /> Capture</button></div><div className="media-actions"><button className="secondary-button" onClick={() => fileInputRef.current?.click()} disabled={processing}><Icon name="upload" size={15} /> Gallery image/video</button><input ref={fileInputRef} className="visually-hidden" type="file" accept="image/*,video/*" capture="environment" onChange={handleGalleryChange} /><button className="text-button reset-action" onClick={clearRun}><Icon name="refresh" size={14} /> Clear</button>{viewMode === 'preview' && live && <button className="text-button reset-action" onClick={() => setViewMode('live')}>Back to live</button>}</div>{errorMessage ? <div className="assistive-note error-note"><span className="note-icon"><Icon name="warning" size={11} /></span><span>{errorMessage}</span></div> : <div className="assistive-note"><span className="note-icon">i</span><span>Camera is a live video stream. Gallery videos are sampled locally; no media is uploaded.</span></div>}</div>
               </div>
             </section>
 

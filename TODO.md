@@ -11,6 +11,8 @@
 
 - [x] Let a user capture a photo from the live camera, preview it, detect landmarks, and convert it through the same trained model.
 - [x] Let a user choose an image from the phone gallery with an image file picker and convert it through the same local landmark + GRU pipeline.
+- [x] Let a user choose a video from the phone gallery, preview it with native controls, sample up to 12 frames, and aggregate local model predictions without uploading the media.
+- [x] Keep MediaPipe image-mode and video-mode detection sequential so gallery video processing does not race live camera inference.
 - [x] Show processing, no-hand, prediction, confidence, and clear/reset states; keep all selected media local to the device.
 
 ## Polished interface and night mode
