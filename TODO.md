@@ -25,3 +25,8 @@
 
 - [x] Preserve the original `.pkl`, expose the browser-readable weight asset, and clearly state that the supplied artifact has numeric class labels rather than an alphabet/word mapping.
 - [x] Pass TypeScript checks, normal static build, GitHub Actions static build, preview inspection, model-asset smoke checks, and remote MediaPipe endpoint checks before committing/pushing the intended change to `origin/main`.
+
+## Maroon Reels edition integration
+
+- [x] Integrate the uploaded `SignAura-Maroon.zip` visual system as the final frontend, including responsive Reels-style sections, maroon/neon styling, interactive 3D hand canvas, camera capture, snapshot, gallery photo/video conversion, sentence tools, night mode, practice flow, and model-transparency messaging while retaining the trained browser model assets.
+- [x] Bundle the Maroon stylesheet through Vite, remove unused duplicate public modules, and verify the static output and model assets under `dist/public`.

@@ -1,15 +1,122 @@
 <!doctype html>
-<html lang="bn">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <meta name="theme-color" content="#071b18" />
-    <meta name="description" content="SignAura — Bengali sign-language intelligence workspace with transparent trained-model metrics." />
-    <title>SignAura — Bengali Sign-to-Text</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script src="api/platform/config.js"></script>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120308">
+<meta name="description" content="SignAura — Bengali sign-to-text, running on your device.">
+<title>SignAura — Bengali Sign-to-Text</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Bengali:wght@400;600;700&display=swap">
+</head>
+<body>
+<div class="bgfx"><i></i><i></i><i></i></div>
+<div class="prog" id="prog"></div>
+<header class="top"><div class="logo">SA</div><b>SignAura</b></header>
+<nav class="rail" aria-label="Controls">
+  <div class="dots" id="dots"></div>
+  <button id="lang" aria-label="Switch language">বাং</button>
+  <button id="next" aria-label="Next section">↓</button>
+</nav>
+
+<main id="feed">
+
+<section class="reveal" id="s-hero">
+  <div class="kick" data-en="ASSISTIVE SIGN-TO-TEXT / 01" data-bn="সহায়ক সাইন-টু-টেক্সট / ০১"></div>
+  <h1 data-en="Turn movement<br><em>into meaning.</em>" data-bn="ইশারাকে<br><em>অর্থে বদলাও।</em>"></h1>
+  <canvas id="hand" aria-label="Rotating 3D hand landmark model"></canvas>
+  <p class="lede" data-en="Live camera, gallery photo or video. Hand landmarks and the trained GRU model run on your device." data-bn="লাইভ ক্যামেরা, গ্যালারির ছবি বা ভিডিও। Landmark আর trained GRU model আপনার device-এই চলে।"></p>
+  <button class="cta" id="go-studio"><span data-en="Open live studio" data-bn="লাইভ স্টুডিও খোলো"></span> →</button>
+</section>
+
+<section class="reveal" id="s-studio">
+  <div class="kick" data-en="LIVE STUDIO / 02" data-bn="লাইভ স্টুডিও / ০২"></div>
+  <h2 data-en="Show a sign,<br><em>get a code.</em>" data-bn="ইশারা দেখাও,<br><em>কোড পাও।</em>"></h2>
+  <div class="glass stage">
+    <div class="view" id="view">
+      <span id="ph" data-en="Camera, photo or video preview appears here" data-bn="ক্যামেরা, ছবি বা ভিডিওর প্রিভিউ এখানে আসবে"></span>
+      <canvas id="ov"></canvas><div class="scan"></div>
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    </div>
+    <div class="btns">
+      <button class="btn pri" id="cam">📷 <span data-en="Live camera" data-bn="লাইভ ক্যামেরা"></span></button>
+      <label class="btn"><input type="file" accept="image/*" id="img" hidden>🖼️ <span data-en="Gallery photo" data-bn="গ্যালারি ছবি"></span></label>
+      <label class="btn"><input type="file" accept="video/*" id="vid" hidden>🎞️ <span data-en="Gallery video" data-bn="গ্যালারি ভিডিও"></span></label>
+      <button class="btn" id="snap">📸 <span data-en="Snapshot" data-bn="স্ন্যাপশট"></span></button>
+      <button class="btn" id="stop">⏹ <span data-en="Stop" data-bn="বন্ধ"></span></button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="glass out">
+    <div class="big" id="code">—</div>
+    <div class="outr">
+      <b id="status" data-en="Waiting for a hand" data-bn="হাতের অপেক্ষায়"></b>
+      <div class="bar"><i id="cf"></i></div>
+      <div class="top3" id="top3"></div>
+    </div>
+  </div>
+  <div class="btns small">
+    <button class="btn" id="add">➕ <span data-en="Add" data-bn="যোগ করো"></span></button>
+    <button class="btn" id="spk">🔊 <span data-en="Speak" data-bn="পড়ো"></span></button>
+    <button class="btn" id="cpy">📋 <span data-en="Copy" data-bn="কপি"></span></button>
+    <button class="btn" id="sav">⭐ <span data-en="Save" data-bn="সেভ"></span></button>
+  </div>
+</section>
+
+<section class="reveal" id="s-tools">
+  <div class="kick" data-en="TOOLS / 03" data-bn="টুলস / ০৩"></div>
+  <h2 data-en="Tap to<br><em>open.</em>" data-bn="ট্যাপ করে<br><em>খোলো।</em>"></h2>
+  <div class="tiles" id="tiles">
+    <div class="glass tile open"><div class="ic">🧩</div><b data-en="Sentence builder" data-bn="বাক্য বিল্ডার"></b>
+      <div class="more"><div class="sent" id="sent"></div>
+        <div class="btns small"><button class="btn" id="sp2">🔊</button><button class="btn" id="bk">⌫</button><button class="btn" id="clr">✕</button></div></div></div>
+    <div class="glass tile"><div class="ic">🕘</div><b data-en="History" data-bn="হিস্ট্রি"></b>
+      <div class="more"><ul id="hist" class="hist"></ul><button class="btn" id="hclr" data-en="Clear history" data-bn="হিস্ট্রি মোছো"></button></div></div>
+    <div class="glass tile"><div class="ic">🎯</div><b data-en="Practice mode" data-bn="প্র্যাকটিস মোড"></b>
+      <div class="more"><p data-en="The app picks a class code, you sign it, and the camera checks it." data-bn="অ্যাপ একটি ক্লাস কোড দেবে, তুমি ইশারা করবে, ক্যামেরা মিলিয়ে দেখবে।"></p>
+        <div class="big" id="target">?</div><div class="btns small"><button class="btn pri" id="pnew" data-en="New target" data-bn="নতুন টার্গেট"></button></div><div class="msg" id="pmsg"></div></div></div>
+    <div class="glass tile"><div class="ic">🛡️</div><b data-en="Confidence guard" data-bn="কনফিডেন্স গার্ড"></b>
+      <div class="more"><p data-en="Below the threshold the app says “try again” instead of showing a wrong code." data-bn="থ্রেশহোল্ডের নিচে থাকলে ভুল কোড না দেখিয়ে “আবার চেষ্টা করো” বলবে।"></p>
+        <input type="range" id="thr" min="30" max="95" value="60"><div class="msg"><span id="thrv">60</span>%</div></div></div>
+  </div>
+</section>
+
+<section class="reveal" id="s-pipe">
+  <div class="kick" data-en="PIPELINE / 04" data-bn="পাইপলাইন / ০৪"></div>
+  <h2 data-en="From frame<br><em>to code.</em>" data-bn="ফ্রেম থেকে<br><em>কোড।</em>"></h2>
+  <div class="steps">
+    <div class="glass step"><div class="n">01</div><div><b data-en="Camera frame" data-bn="ক্যামেরা ফ্রেম"></b><span data-en="Phone camera, photo or video" data-bn="ফোন ক্যামেরা, ছবি বা ভিডিও"></span></div></div>
+    <div class="glass step"><div class="n">02</div><div><b data-en="21 hand landmarks" data-bn="২১টি ল্যান্ডমার্ক"></b><span>MediaPipe Hand Landmarker</span></div></div>
+    <div class="glass step"><div class="n">03</div><div><b data-en="GRU classifier" data-bn="GRU ক্লাসিফায়ার"></b><span data-en="Two-layer GRU + softmax, in plain JavaScript" data-bn="দুই-স্তরের GRU + softmax, সাধারণ JavaScript-এ"></span></div></div>
+    <div class="glass step"><div class="n">04</div><div><b data-en="Class code + confidence" data-bn="ক্লাস কোড + কনফিডেন্স"></b><span data-en="Numeric class codes (see note)" data-bn="সংখ্যাসূচক ক্লাস কোড (নোট দেখো)"></span></div></div>
+  </div>
+</section>
+
+<section class="reveal" id="s-model">
+  <div class="kick" data-en="MODEL REPORT / 05" data-bn="মডেল রিপোর্ট / ০৫"></div>
+  <h2 data-en="Measured,<br><em>not promised.</em>" data-bn="মাপা ফলাফল,<br><em>প্রতিশ্রুতি নয়।</em>"></h2>
+  <div class="ring"><svg viewBox="0 0 200 200"><defs><linearGradient id="g"><stop offset="0" stop-color="#ff3b5c"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs><circle class="bg" cx="100" cy="100" r="90"/><circle class="fg" cx="100" cy="100" r="90"/></svg><div><strong id="acc">0</strong><strong>%</strong><small data-en="CURRENT TEST ACCURACY" data-bn="বর্তমান টেস্ট অ্যাকুরেসি"></small></div></div>
+  <div class="stats"><div class="glass stat"><span>CLASSES</span><b>38</b></div><div class="glass stat"><span>VAL ACC</span><b>82.25%</b></div><div class="glass stat"><span>EPOCHS</span><b>10</b></div></div>
+  <div class="split"><span class="tr">TRAIN 70%</span><span class="va">VAL 10%</span><span class="te">TEST 20%</span></div>
+  <p class="note" data-en="Next training run: outlier removal, stratified 70/10/20 split, class balancing on the train set only. 90%+ is a target, not a result — only the 20% test number counts." data-bn="পরের ট্রেনিংয়ে: outlier বাদ, stratified 70/10/20 split, শুধু train set-এ class balance। ৯০%+ একটি লক্ষ্য, ফলাফল নয়। শুধু ২০% টেস্ট সেটের সংখ্যাই ধর্তব্য।"></p>
+</section>
+
+<section class="reveal" id="s-data">
+  <div class="kick" data-en="DATASETS / 06" data-bn="ডেটাসেট / ০৬"></div>
+  <h2 data-en="What it<br><em>learned from.</em>" data-bn="যা থেকে<br><em>শিখেছে।</em>"></h2>
+  <div class="ds glass"><div class="av">B</div><div><b>BdSLW60</b><span>9,307 word-level videos</span></div><span class="tag">catalogued</span></div>
+  <div class="ds glass"><div class="av">I</div><div><b>IsharaKhobor</b><span>5,642 sentence clips</span></div><span class="tag">catalogued</span></div>
+  <div class="ds glass"><div class="av">ব</div><div><b>Bengali Sign Language</b><span>12.6k alphabet images</span></div><span class="tag ok">✓ trained</span></div>
+</section>
+
+<section class="reveal" id="s-end">
+  <div class="kick" data-en="PRIVACY / 07" data-bn="প্রাইভেসি / ০৭"></div>
+  <div class="shield">🛡️</div>
+  <h2 data-en="Frames never<br><em>leave your phone.</em>" data-bn="ফ্রেম কখনো<br><em>ফোন ছাড়ে না।</em>"></h2>
+  <p class="lede" data-en="No upload, no server round-trip. The current model returns numeric class codes, not verified Bengali letter names — confirm the meaning before sharing." data-bn="কোনো আপলোড নেই। বর্তমান model সংখ্যাসূচক ক্লাস কোড দেয়, যাচাইকৃত বাংলা অক্ষরের নাম নয়। শেয়ার করার আগে অর্থ মিলিয়ে নাও।"></p>
+</section>
+
+</main>
+<script type="module" src="/src/maroon/app.js"></script>
+</body>
 </html>
