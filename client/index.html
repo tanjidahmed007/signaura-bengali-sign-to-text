@@ -25,7 +25,7 @@
   <div class="kick" data-en="ASSISTIVE SIGN-TO-TEXT / 01" data-bn="সহায়ক সাইন-টু-টেক্সট / ০১"></div>
   <h1 data-en="Turn movement<br><em>into meaning.</em>" data-bn="ইশারাকে<br><em>অর্থে বদলাও।</em>"></h1>
   <canvas id="hand" aria-label="Rotating 3D hand landmark model"></canvas>
-  <p class="lede" data-en="Live camera, gallery photo or video. Hand landmarks and the trained GRU model run on your device." data-bn="লাইভ ক্যামেরা, গ্যালারির ছবি বা ভিডিও। Landmark আর trained GRU model আপনার device-এই চলে।"></p>
+  <p class="lede" data-en="Live camera, snapshot or gallery photo. Turn a visible hand sign into a Bengali or English word on your device." data-bn="লাইভ ক্যামেরা, স্ন্যাপশট বা গ্যালারির ছবি। হাতের ইশারাকে device-এই Bengali বা English word-এ বদলাও।"></p>
   <button class="cta" id="go-studio"><span data-en="Open live studio" data-bn="লাইভ স্টুডিও খোলো"></span> →</button>
 </section>
 
@@ -34,14 +34,13 @@
   <h2 data-en="Show a sign,<br><em>get a code.</em>" data-bn="ইশারা দেখাও,<br><em>কোড পাও।</em>"></h2>
   <div class="glass stage">
     <div class="view" id="view">
-      <span id="ph" data-en="Camera, photo or video preview appears here" data-bn="ক্যামেরা, ছবি বা ভিডিওর প্রিভিউ এখানে আসবে"></span>
+      <span id="ph" data-en="Camera or photo preview appears here" data-bn="ক্যামেরা বা ছবির প্রিভিউ এখানে আসবে"></span>
       <canvas id="ov"></canvas><div class="scan"></div>
       <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
     </div>
     <div class="btns">
       <button class="btn pri" id="cam">📷 <span data-en="Live camera" data-bn="লাইভ ক্যামেরা"></span></button>
       <label class="btn"><input type="file" accept="image/*" id="img" hidden>🖼️ <span data-en="Gallery photo" data-bn="গ্যালারি ছবি"></span></label>
-      <label class="btn"><input type="file" accept="video/*" id="vid" hidden>🎞️ <span data-en="Gallery video" data-bn="গ্যালারি ভিডিও"></span></label>
       <button class="btn" id="snap">📸 <span data-en="Snapshot" data-bn="স্ন্যাপশট"></span></button>
       <button class="btn" id="stop">⏹ <span data-en="Stop" data-bn="বন্ধ"></span></button>
     </div>
@@ -52,7 +51,7 @@
         <option value="bn">বাংলা অনুবাদ</option>
       </select>
     </div>
-    <p class="translation-note" data-en="Alphabet mode stays numeric. The local 51-word model returns a guarded Bengali or English meaning for supported signs; low confidence asks you to try again." data-bn="Alphabet mode সংখ্যাসূচকই থাকে। Local 51-word model supported sign-এর Bengali বা English meaning দেয়; confidence কম হলে আবার চেষ্টা করতে বলে।"></p>
+    <p class="translation-note" data-en="Photo mode always shows the best Bengali or English word match; low confidence is marked so you can try a clearer image. Live camera keeps the confidence guard." data-bn="Photo mode-এ সবসময় সেরা Bengali বা English word match দেখাবে; confidence কম হলে পরিষ্কার ছবি দিতে বলবে। Live camera-তে confidence guard থাকবে।"></p>
     <div class="msg" id="msg"></div>
   </div>
   <div class="glass out">
@@ -95,7 +94,7 @@
   <div class="kick" data-en="PIPELINE / 04" data-bn="পাইপলাইন / ০৪"></div>
   <h2 data-en="From frame<br><em>to code.</em>" data-bn="ফ্রেম থেকে<br><em>কোড।</em>"></h2>
   <div class="steps">
-    <div class="glass step"><div class="n">01</div><div><b data-en="Camera frame" data-bn="ক্যামেরা ফ্রেম"></b><span data-en="Phone camera, photo or video" data-bn="ফোন ক্যামেরা, ছবি বা ভিডিও"></span></div></div>
+    <div class="glass step"><div class="n">01</div><div><b data-en="Camera or photo" data-bn="ক্যামেরা বা ছবি"></b><span data-en="Phone camera, snapshot or gallery image" data-bn="ফোন ক্যামেরা, স্ন্যাপশট বা গ্যালারির ছবি"></span></div></div>
     <div class="glass step"><div class="n">02</div><div><b data-en="21 hand landmarks" data-bn="২১টি ল্যান্ডমার্ক"></b><span>MediaPipe Hand Landmarker</span></div></div>
     <div class="glass step"><div class="n">03</div><div><b data-en="GRU classifier" data-bn="GRU ক্লাসিফায়ার"></b><span data-en="Two-layer GRU + softmax, in plain JavaScript" data-bn="দুই-স্তরের GRU + softmax, সাধারণ JavaScript-এ"></span></div></div>
     <div class="glass step"><div class="n">04</div><div><b data-en="Class code + confidence" data-bn="ক্লাস কোড + কনফিডেন্স"></b><span data-en="Numeric class codes (see note)" data-bn="সংখ্যাসূচক ক্লাস কোড (নোট দেখো)"></span></div></div>

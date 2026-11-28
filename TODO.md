@@ -11,9 +11,9 @@
 
 - [x] Let a user capture a photo from the live camera, preview it, detect landmarks, and convert it through the same trained model.
 - [x] Let a user choose an image from the phone gallery with an image file picker and convert it through the same local landmark + GRU pipeline.
-- [x] Let a user choose a video from the phone gallery, preview it with native controls, sample up to 12 frames, and aggregate local model predictions without uploading the media.
-- [x] Keep MediaPipe image-mode and video-mode detection sequential so gallery video processing does not race live camera inference.
-- [x] Show processing, no-hand, prediction, confidence, and clear/reset states; keep all selected media local to the device.
+- [x] Let a user choose an image from the phone gallery and immediately show the best Bengali or English word match without uploading the media; low confidence is visibly marked for a clearer retry.
+- [x] Disable gallery video input while image translation is prioritized, and keep MediaPipe image-mode detection sequential with live camera inference.
+- [x] Show processing, no-hand, prediction, confidence, and clear/reset states; keep all selected images local to the device.
 
 ## Polished interface and night mode
 
@@ -28,7 +28,7 @@
 
 ## Maroon Reels edition integration
 
-- [x] Integrate the uploaded `SignAura-Maroon.zip` visual system as the final frontend, including responsive Reels-style sections, maroon/neon styling, interactive 3D hand canvas, camera capture, snapshot, gallery photo/video conversion, sentence tools, night mode, practice flow, and model-transparency messaging while retaining the trained browser model assets.
+- [x] Integrate the uploaded `SignAura-Maroon.zip` visual system as the final frontend, including responsive Reels-style sections, maroon/neon styling, interactive 3D hand canvas, camera capture, snapshot, image conversion, sentence tools, night mode, practice flow, and model-transparency messaging while retaining the trained browser model assets.
 - [x] Bundle the Maroon stylesheet through Vite, remove unused duplicate public modules, and verify the static output and model assets under `dist/public`.
 - [x] Add a translation-output bar below the media controls with persistent English/Bangla options, apply the selected format to detected codes and sentence tools, and connect it to the verified 51-word meaning model.
-- [x] Add a locally-run, confidence-gated 51-word Bengali-English meaning model trained from the CC BY 4.0 open word-video dataset; apply it to live frames, snapshots, gallery photos, and sampled gallery videos while retaining the original numeric alphabet model.
+- [x] Add a locally-run 51-word Bengali-English meaning model trained from the CC BY 4.0 open word-video dataset; apply it to live frames, snapshots, and gallery photos while retaining the original numeric alphabet model. Photo mode always shows the best match and labels low confidence.
