@@ -30,4 +30,5 @@
 
 - [x] Integrate the uploaded `SignAura-Maroon.zip` visual system as the final frontend, including responsive Reels-style sections, maroon/neon styling, interactive 3D hand canvas, camera capture, snapshot, gallery photo/video conversion, sentence tools, night mode, practice flow, and model-transparency messaging while retaining the trained browser model assets.
 - [x] Bundle the Maroon stylesheet through Vite, remove unused duplicate public modules, and verify the static output and model assets under `dist/public`.
-- [x] Add a translation-output bar below the media controls with persistent English/Bangla options, apply the selected format to detected codes and sentence tools, and explain that verified word translation requires a confirmed class-label map.
+- [x] Add a translation-output bar below the media controls with persistent English/Bangla options, apply the selected format to detected codes and sentence tools, and connect it to the verified 51-word meaning model.
+- [x] Add a locally-run, confidence-gated 51-word Bengali-English meaning model trained from the CC BY 4.0 open word-video dataset; apply it to live frames, snapshots, gallery photos, and sampled gallery videos while retaining the original numeric alphabet model.

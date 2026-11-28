@@ -43,6 +43,7 @@ canvas#hand{width:100%;height:min(42vh,360px);display:block;touch-action:none}
 .big{font-size:42px;font-weight:700;min-width:84px;text-align:center;background:linear-gradient(135deg,var(--a),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent;font-family:"Noto Sans Bengali","Space Grotesk",sans-serif}
 .outr{flex:1;min-width:0}.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--c));transition:width .25s}
 .top3{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.top3 span{font:500 11px "IBM Plex Mono",monospace;padding:4px 8px;border:1px solid var(--line);border-radius:99px;color:var(--muted)}
+.meaning{margin-top:12px;font-size:clamp(18px,4.8vw,25px);font-weight:700;line-height:1.15;color:var(--c);overflow-wrap:anywhere}.meaning-meta{margin-top:4px;color:var(--muted);font:400 10px/1.4 "IBM Plex Mono",monospace}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:11px}
 .tile{padding:15px;cursor:pointer;transition:transform .25s,border-color .25s}.tile:hover{transform:translateY(-3px) rotateX(4deg)}
 .tile .ic{font-size:24px}.tile b{display:block;margin-top:6px}

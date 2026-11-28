@@ -1,6 +1,7 @@
 import "./styles.css";
 import "./hand3d.js";
 import { SignAuraModel } from "./model.js";
+import { BanglaWordModel } from "./word-model.js";
 import { loadHandLandmarker, setMode, detectVideo, detectImage, normalizeLandmarks, CONNECTIONS } from "./vision.js";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 let lang = "en";
@@ -13,11 +14,11 @@ function applyLang() {
   $$("[data-en]").forEach(e => { e.innerHTML = e.dataset[lang] ?? e.dataset.en; });
   document.documentElement.lang = lang; $("#lang").textContent = lang === "en" ? "বাং" : "EN";
   $("#sent").dataset.ph = lang === "en" ? "Add detected codes here…" : "এখানে কোড যোগ হবে…";
-  renderSent(); renderHist(); if (lastPred) showPred(lastPred);
+  renderSent(); renderHist(); if (lastPred) showPred(lastPred); if (lastWordPred) showWord(lastWordPred);
 }
 $("#lang").onclick = () => { lang = lang === "en" ? "bn" : "en"; applyLang(); };
 $("#outputLang").value = outputLang;
-$("#outputLang").onchange = e => { outputLang = e.target.value; localStorage.setItem("sa-output-lang", outputLang); renderSent(); renderHist(); if (lastPred) showPred(lastPred); };
+$("#outputLang").onchange = e => { outputLang = e.target.value; localStorage.setItem("sa-output-lang", outputLang); renderSent(); renderHist(); if (lastPred) showPred(lastPred); if (lastWordPred) showWord(lastWordPred); };
 
 /* ---------- reels feed: dots, progress, reveal ---------- */
 const feed = $("#feed"), secs = $$("section");
@@ -42,13 +43,14 @@ $$(".tile").forEach(t => t.addEventListener("click", e => { if (t.classList.cont
 
 /* ---------- state ---------- */
 const view = $("#view"), ov = $("#ov"), octx = ov.getContext("2d"), msg = $("#msg");
-let model = null, stream = null, raf = 0, live = false, lastPred = null, threshold = .6, last = 0, busy = false, ring = [];
+let model = null, wordModel = null, stream = null, raf = 0, live = false, lastPred = null, lastWordPred = null, threshold = .6, last = 0, busy = false, ring = [], wordRing = [];
 const say = t => msg.textContent = t;
 SignAuraModel.load().then(m => { model = m; say("Model ready."); }).catch(() => say("Model files not found in /models. Landmarks will work; add the .bin/.json to see class codes (see README)."));
+BanglaWordModel.load().then(m => { wordModel = m; }).catch(() => {});
 
 function fit(w, h) { view.style.setProperty("--ar", `${w}/${h}`); view.style.setProperty("--arn", w / h); ov.width = w; ov.height = h; }
 function clearMedia() {
-  cancelAnimationFrame(raf); live = false; ring = [];
+  cancelAnimationFrame(raf); live = false; ring = []; wordRing = []; lastWordPred = null; showWord(null);
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
   $$("#view video,#view img").forEach(e => e.remove()); octx.clearRect(0, 0, ov.width, ov.height);
   view.classList.remove("live", "mirror"); $("#ph").style.display = ""; view.style.removeProperty("--ar"); view.style.removeProperty("--arn");
@@ -71,12 +73,24 @@ function showPred(p) {
   const idx = [...p.probabilities.keys()].sort((a, b) => p.probabilities[b] - p.probabilities[a]).slice(0, 3);
   $("#top3").innerHTML = idx.map(i => `<span>${outputLang === "bn" ? toBn(model.classes[i]) : model.classes[i]} · ${(p.probabilities[i] * 100).toFixed(0)}%</span>`).join("");
 }
+function showWord(p) {
+  if (!p) { $("#meaning").textContent = "—"; $("#meaningMeta").textContent = lang === "bn" ? "নির্ভরযোগ্য word match-এর অপেক্ষায়" : "Meaning awaits a confident word match"; return; }
+  const ok = p.confidence >= threshold;
+  $("#meaning").textContent = ok ? (outputLang === "bn" ? p.bn : p.en) : (lang === "bn" ? "আবার চেষ্টা করো" : "Try again");
+  $("#meaningMeta").textContent = `${outputLang === "bn" ? "বাংলা" : "English"} · ${(p.confidence * 100).toFixed(0)}% · 51-word local model`;
+}
 function infer(L) {
   if (!model) { $("#status").textContent = lang === "bn" ? "হাত পাওয়া গেছে (model ফাইল নেই)" : "Hand found (model files missing)"; return null; }
   const p = model.predict(normalizeLandmarks(L)); ring.push(p); if (ring.length > 6) ring.shift();
   const avg = new Float32Array(p.probabilities.length); ring.forEach(r => r.probabilities.forEach((v, i) => avg[i] += v / ring.length));
   let i = 0; avg.forEach((v, k) => { if (v > avg[i]) i = k; });
   lastPred = { index: i, label: model.classes[i], confidence: avg[i], probabilities: avg }; showPred(lastPred); return lastPred;
+}
+function inferWord(L) {
+  if (!wordModel) return null;
+  const p = wordModel.predict(normalizeLandmarks(L)); wordRing.push(p.probabilities); if (wordRing.length > 8) wordRing.shift();
+  const avg = new Float32Array(p.probabilities.length); wordRing.forEach(r => r.forEach((v, i) => avg[i] += v / wordRing.length));
+  lastWordPred = wordModel.fromProbabilities(avg); showWord(lastWordPred); return lastWordPred;
 }
 
 /* ---------- live camera ---------- */
@@ -90,7 +104,7 @@ $("#cam").onclick = async () => {
     fit(v.videoWidth || 640, v.videoHeight || 480); view.prepend(v); view.classList.add("live", "mirror"); $("#ph").style.display = "none"; live = true;
     say("Live. Frames stay on your device."); $("#status").textContent = lang === "bn" ? "হাতের অপেক্ষায়" : "Waiting for a hand";
     const loop = () => { if (!live) return; const now = performance.now();
-      if (v.readyState >= 2 && now - last > 80) { last = now; const L = detectVideo(lm, v, now); draw(L); if (L) infer(L); else { ring = []; $("#status").textContent = lang === "bn" ? "ফ্রেমে একটি হাত রাখো" : "Hold one hand inside the frame"; } }
+      if (v.readyState >= 2 && now - last > 80) { last = now; const L = detectVideo(lm, v, now); draw(L); if (L) { infer(L); inferWord(L); } else { ring = []; wordRing = []; $("#status").textContent = lang === "bn" ? "ফ্রেমে একটি হাত রাখো" : "Hold one hand inside the frame"; } }
       raf = requestAnimationFrame(loop); }; loop();
   } catch (e) { clearMedia(); say("Camera error: " + e.message); }
 };
@@ -101,7 +115,7 @@ async function analyseCanvas(cv) {
   const lm = await setMode("IMAGE"); const L = detectImage(lm, cv);
   fit(cv.width, cv.height); draw(L);
   if (!L) { $("#status").textContent = lang === "bn" ? "কোনো হাত পাওয়া যায়নি" : "No hand detected"; return null; }
-  ring = []; return infer(L);
+  ring = []; wordRing = []; const prediction = infer(L); inferWord(L); return prediction;
 }
 $("#snap").onclick = async () => {
   const v = $("#view video"); if (!v || !live) return say("Start the live camera first.");
@@ -128,7 +142,7 @@ $("#vid").onchange = async e => {
     for (let i = 0; i < N; i++) {
       v.currentTime = Math.min(v.duration - .05, (i + .5) / N * v.duration); await new Promise(r => v.addEventListener("seeked", r, { once: true }));
       c2.drawImage(v, 0, 0); const L = detectImage(lm, cv); draw(L); say(`Sampling frame ${i + 1}/${N}…`);
-      if (L && model) { found++; acc.push(model.predict(normalizeLandmarks(L)).probabilities); }
+      if (L) { inferWord(L); if (model) { found++; acc.push(model.predict(normalizeLandmarks(L)).probabilities); } }
     }
     if (!found) { say(model ? "No hand found in sampled frames." : "Model files missing; landmarks only."); $("#status").textContent = "—"; }
     else { const avg = new Float32Array(acc[0].length); acc.forEach(p => p.forEach((x, k) => avg[k] += x / acc.length)); let b = 0; avg.forEach((x, k) => { if (x > avg[b]) b = k; });
@@ -143,7 +157,7 @@ const okPred = () => lastPred && lastPred.confidence >= threshold;
 function renderSent() { $("#sent").innerHTML = sent.map(l => `<span>${outputLang === "bn" ? toBn(l) : l}</span>`).join(""); }
 function renderHist() { $("#hist").innerHTML = hist.slice(0, 20).map(h => `<li><b>${code(h.l)}</b><span>${(h.c * 100).toFixed(0)}% · ${new Date(h.t).toLocaleTimeString()}</span></li>`).join("") || `<li>${lang === "bn" ? "এখনো কিছু সেভ হয়নি" : "Nothing saved yet"}</li>`; }
 const txt = () => sent.map(l => outputLang === "bn" ? toBn(l) : l).join(" ");
-$("#add").onclick = () => { if (!okPred()) return say("No confident prediction to add."); sent.push(lastPred.label); renderSent(); };
+$("#add").onclick = () => { const word = lastWordPred && lastWordPred.confidence >= threshold ? (outputLang === "bn" ? lastWordPred.bn : lastWordPred.en) : okPred() ? code(lastPred.label) : null; if (!word) return say("No confident prediction to add."); sent.push(word); renderSent(); };
 $("#sav").onclick = () => { if (!okPred()) return say("No confident prediction to save."); hist.unshift({ l: lastPred.label, c: lastPred.confidence, t: Date.now() }); try { localStorage.setItem("sa-hist", JSON.stringify(hist.slice(0, 50))); } catch {} renderHist(); say("Saved to history."); };
 $("#hclr").onclick = () => { hist = []; try { localStorage.removeItem("sa-hist"); } catch {} renderHist(); };
 const speak = s => { if (!s || !window.speechSynthesis) return say("Speech not supported here."); const u = new SpeechSynthesisUtterance(s); u.lang = "bn-BD"; speechSynthesis.cancel(); speechSynthesis.speak(u); };
@@ -151,7 +165,7 @@ $("#spk").onclick = () => speak(okPred() ? code(lastPred.label) : txt());
 $("#sp2").onclick = () => speak(txt());
 $("#cpy").onclick = async () => { const s = txt() || (okPred() ? code(lastPred.label) : ""); if (!s) return say("Nothing to copy."); try { await navigator.clipboard.writeText(s); say("Copied."); } catch { say("Copy blocked by the browser."); } };
 $("#bk").onclick = () => { sent.pop(); renderSent(); }; $("#clr").onclick = () => { sent = []; renderSent(); };
-$("#thr").oninput = e => { threshold = e.target.value / 100; $("#thrv").textContent = e.target.value; if (lastPred) showPred(lastPred); };
+$("#thr").oninput = e => { threshold = e.target.value / 100; $("#thrv").textContent = e.target.value; if (lastPred) showPred(lastPred); if (lastWordPred) showWord(lastWordPred); };
 
 /* ---------- practice mode ---------- */
 let target = null;

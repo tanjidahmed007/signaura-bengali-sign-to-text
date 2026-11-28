@@ -14,9 +14,12 @@ Hand-landmark runtime and fonts load from the internet (jsdelivr, Google), so th
 - Tap-to-open tools: sentence builder, speak (Bengali voice), copy, history (saved on device), practice mode, confidence guard slider
 - EN / বাং toggle, progress bar, dots, keyboard arrows
 
-## Model
-Copy `signaura-bengali-gru-v1.bin` + `.json` into `models/` (see models/README.txt).
-The label map is numeric 0-37, so the site shows class codes, not guessed Bengali letters.
+## Models
+The original alphabet model (`signaura-bengali-gru-v1.bin` + `.json`) remains available and intentionally exposes numeric class codes because its supplied artifact has no verified letter map.
+
+The site also includes `signaura-bangla-words-v1.json`, a compact browser model trained from 1,015 usable videos in the CC BY 4.0 [Word-Level Bangla Sign Language Video Dataset](https://figshare.com/articles/dataset/Word-Level_Bangla_Sign_Language_Gestures/26069647). It contains 51 labelled word meanings in Bengali and English. The UI averages sampled-frame predictions and uses the confidence guard; low-confidence results say “try again” instead of claiming a translation.
+
+Dataset attribution: Md Shahidul Islam, Mahidul Islam Bhuiyan, and Arnop Singh Durjoy, Figshare DOI `10.6084/m9.figshare.26069647`.
 
 ## Retrain for higher accuracy
 `training/train_signaura.py` (Kaggle/Colab): outlier removal -> stratified 70/10/20 split -> balance train set only -> GRU -> exports files for `models/`.

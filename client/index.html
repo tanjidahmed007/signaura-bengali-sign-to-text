@@ -52,7 +52,7 @@
         <option value="bn">বাংলা অনুবাদ</option>
       </select>
     </div>
-    <p class="translation-note" data-en="The current trained model returns numeric class codes. This option formats the code in English or Bangla; verified word translation needs a confirmed class-label map." data-bn="বর্তমান trained model সংখ্যাসূচক class code দেয়। এই option code-টি English বা Bangla format-এ দেখায়; আসল শব্দ অনুবাদের জন্য verified class-label map দরকার।"></p>
+    <p class="translation-note" data-en="Alphabet mode stays numeric. The local 51-word model returns a guarded Bengali or English meaning for supported signs; low confidence asks you to try again." data-bn="Alphabet mode সংখ্যাসূচকই থাকে। Local 51-word model supported sign-এর Bengali বা English meaning দেয়; confidence কম হলে আবার চেষ্টা করতে বলে।"></p>
     <div class="msg" id="msg"></div>
   </div>
   <div class="glass out">
@@ -61,6 +61,8 @@
       <b id="status" data-en="Waiting for a hand" data-bn="হাতের অপেক্ষায়"></b>
       <div class="bar"><i id="cf"></i></div>
       <div class="top3" id="top3"></div>
+      <div class="meaning" id="meaning">—</div>
+      <div class="meaning-meta" id="meaningMeta" data-en="Meaning awaits a confident word match" data-bn="নির্ভরযোগ্য word match-এর অপেক্ষায়"></div>
     </div>
   </div>
   <div class="btns small">
@@ -121,7 +123,7 @@
   <div class="kick" data-en="PRIVACY / 07" data-bn="প্রাইভেসি / ০৭"></div>
   <div class="shield">🛡️</div>
   <h2 data-en="Frames never<br><em>leave your phone.</em>" data-bn="ফ্রেম কখনো<br><em>ফোন ছাড়ে না।</em>"></h2>
-  <p class="lede" data-en="No upload, no server round-trip. The current model returns numeric class codes, not verified Bengali letter names — confirm the meaning before sharing." data-bn="কোনো আপলোড নেই। বর্তমান model সংখ্যাসূচক ক্লাস কোড দেয়, যাচাইকৃত বাংলা অক্ষরের নাম নয়। শেয়ার করার আগে অর্থ মিলিয়ে নাও।"></p>
+  <p class="lede" data-en="No upload, no server round-trip. Alphabet mode shows numeric class codes; the trained 51-word model adds guarded Bengali and English meanings for supported signs." data-bn="কোনো আপলোড নেই। Alphabet mode সংখ্যাসূচক class code দেখায়; trained 51-word model supported sign-এর জন্য Bengali ও English meaning যোগ করে।"></p>
 </section>
 
 </main>
