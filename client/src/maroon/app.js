@@ -5,7 +5,8 @@ import { loadHandLandmarker, setMode, detectVideo, detectImage, normalizeLandmar
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 let lang = "en";
 const BN = "০১২৩৪৫৬৭৮৯", toBn = n => String(n).replace(/\d/g, d => BN[d]);
-const code = l => (lang === "bn" ? "শ্রেণি " + toBn(l) : "Class " + l);
+let outputLang = localStorage.getItem("sa-output-lang") || "bn";
+const code = l => (outputLang === "bn" ? "শ্রেণি " + toBn(l) : "Class " + l);
 
 /* ---------- language ---------- */
 function applyLang() {
@@ -15,6 +16,8 @@ function applyLang() {
   renderSent(); renderHist(); if (lastPred) showPred(lastPred);
 }
 $("#lang").onclick = () => { lang = lang === "en" ? "bn" : "en"; applyLang(); };
+$("#outputLang").value = outputLang;
+$("#outputLang").onchange = e => { outputLang = e.target.value; localStorage.setItem("sa-output-lang", outputLang); renderSent(); renderHist(); if (lastPred) showPred(lastPred); };
 
 /* ---------- reels feed: dots, progress, reveal ---------- */
 const feed = $("#feed"), secs = $$("section");
@@ -62,11 +65,11 @@ function draw(L) {
 function showPred(p) {
   if (!p) { $("#code").textContent = "—"; $("#cf").style.width = "0"; $("#top3").innerHTML = ""; return; }
   const ok = p.confidence >= threshold;
-  $("#code").textContent = ok ? (lang === "bn" ? toBn(p.label) : p.label) : "?";
+  $("#code").textContent = ok ? (outputLang === "bn" ? toBn(p.label) : p.label) : "?";
   $("#status").textContent = ok ? code(p.label) : (lang === "bn" ? "আবার চেষ্টা করো (কনফিডেন্স কম)" : "Try again (low confidence)");
   $("#cf").style.width = (p.confidence * 100).toFixed(0) + "%";
   const idx = [...p.probabilities.keys()].sort((a, b) => p.probabilities[b] - p.probabilities[a]).slice(0, 3);
-  $("#top3").innerHTML = idx.map(i => `<span>${lang === "bn" ? toBn(model.classes[i]) : model.classes[i]} · ${(p.probabilities[i] * 100).toFixed(0)}%</span>`).join("");
+  $("#top3").innerHTML = idx.map(i => `<span>${outputLang === "bn" ? toBn(model.classes[i]) : model.classes[i]} · ${(p.probabilities[i] * 100).toFixed(0)}%</span>`).join("");
 }
 function infer(L) {
   if (!model) { $("#status").textContent = lang === "bn" ? "হাত পাওয়া গেছে (model ফাইল নেই)" : "Hand found (model files missing)"; return null; }
@@ -137,9 +140,9 @@ $("#vid").onchange = async e => {
 let sent = [], hist = [];
 try { hist = JSON.parse(localStorage.getItem("sa-hist") || "[]"); } catch {}
 const okPred = () => lastPred && lastPred.confidence >= threshold;
-function renderSent() { $("#sent").innerHTML = sent.map(l => `<span>${lang === "bn" ? toBn(l) : l}</span>`).join(""); }
+function renderSent() { $("#sent").innerHTML = sent.map(l => `<span>${outputLang === "bn" ? toBn(l) : l}</span>`).join(""); }
 function renderHist() { $("#hist").innerHTML = hist.slice(0, 20).map(h => `<li><b>${code(h.l)}</b><span>${(h.c * 100).toFixed(0)}% · ${new Date(h.t).toLocaleTimeString()}</span></li>`).join("") || `<li>${lang === "bn" ? "এখনো কিছু সেভ হয়নি" : "Nothing saved yet"}</li>`; }
-const txt = () => sent.map(l => lang === "bn" ? toBn(l) : l).join(" ");
+const txt = () => sent.map(l => outputLang === "bn" ? toBn(l) : l).join(" ");
 $("#add").onclick = () => { if (!okPred()) return say("No confident prediction to add."); sent.push(lastPred.label); renderSent(); };
 $("#sav").onclick = () => { if (!okPred()) return say("No confident prediction to save."); hist.unshift({ l: lastPred.label, c: lastPred.confidence, t: Date.now() }); try { localStorage.setItem("sa-hist", JSON.stringify(hist.slice(0, 50))); } catch {} renderHist(); say("Saved to history."); };
 $("#hclr").onclick = () => { hist = []; try { localStorage.removeItem("sa-hist"); } catch {} renderHist(); };

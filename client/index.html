@@ -45,6 +45,14 @@
       <button class="btn" id="snap">📸 <span data-en="Snapshot" data-bn="স্ন্যাপশট"></span></button>
       <button class="btn" id="stop">⏹ <span data-en="Stop" data-bn="বন্ধ"></span></button>
     </div>
+    <div class="translatebar" aria-label="Translation output options">
+      <div class="translatecopy"><b data-en="Translate result to" data-bn="ফলাফল অনুবাদ করো"></b><small data-en="Choose how the detected code is shown" data-bn="ডিটেক্ট করা কোড কীভাবে দেখাবে বেছে নাও"></small></div>
+      <select id="outputLang" aria-label="Choose translation language">
+        <option value="en">English translation</option>
+        <option value="bn">বাংলা অনুবাদ</option>
+      </select>
+    </div>
+    <p class="translation-note" data-en="The current trained model returns numeric class codes. This option formats the code in English or Bangla; verified word translation needs a confirmed class-label map." data-bn="বর্তমান trained model সংখ্যাসূচক class code দেয়। এই option code-টি English বা Bangla format-এ দেখায়; আসল শব্দ অনুবাদের জন্য verified class-label map দরকার।"></p>
     <div class="msg" id="msg"></div>
   </div>
   <div class="glass out">
