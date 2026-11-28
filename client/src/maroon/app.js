@@ -79,6 +79,10 @@ function showWord(p) {
   $("#meaning").textContent = ok || best ? (outputLang === "bn" ? p.bn : p.en) : (lang === "bn" ? "আবার চেষ্টা করো" : "Try again");
   const warning = best && !ok ? (lang === "bn" ? " · কম confidence, পরিষ্কার ছবি দিন" : " · low confidence, try a clearer photo") : "";
   $("#meaningMeta").textContent = `${outputLang === "bn" ? "বাংলা" : "English"} · ${(p.confidence * 100).toFixed(0)}% · 51-word local model${warning}`;
+  if (best) {
+    $("#code").textContent = outputLang === "bn" ? p.bn : p.en;
+    $("#status").textContent = lang === "bn" ? "ছবির word match" : "Image word match";
+  }
 }
 function infer(L) {
   if (!model) { $("#status").textContent = lang === "bn" ? "হাত পাওয়া গেছে (model ফাইল নেই)" : "Hand found (model files missing)"; return null; }
@@ -114,9 +118,10 @@ $("#stop").onclick = () => { clearMedia(); showPred(null); say("Stopped."); };
 /* ---------- snapshot / gallery photo ---------- */
 async function analyseCanvas(cv) {
   const lm = await setMode("IMAGE"); const L = detectImage(lm, cv);
+  lastPred = null; showPred(null);
   fit(cv.width, cv.height); draw(L);
   if (!L) { $("#status").textContent = lang === "bn" ? "কোনো হাত পাওয়া যায়নি" : "No hand detected"; return null; }
-  ring = []; wordRing = []; const prediction = infer(L); inferWord(L, "image"); return prediction;
+  ring = []; wordRing = []; return inferWord(L, "image");
 }
 $("#snap").onclick = async () => {
   const v = $("#view video"); if (!v || !live) return say("Start the live camera first.");
