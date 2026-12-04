@@ -8,14 +8,24 @@ export function loadHandLandmarker() {
   if (!loading) loading = (async () => {
     const { FilesetResolver, HandLandmarker } = await import(BUNDLE);
     const fs = await FilesetResolver.forVisionTasks(WASM);
-    lm = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: TASK }, runningMode: "VIDEO", numHands: 1, minHandDetectionConfidence: .55, minHandPresenceConfidence: .55, minTrackingConfidence: .55 });
+    lm = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: TASK }, runningMode: "VIDEO", numHands: 2, minHandDetectionConfidence: .35, minHandPresenceConfidence: .35, minTrackingConfidence: .35 });
     return lm;
   })().catch(e => { loading = null; throw e; });
   return loading;
 }
 export async function setMode(m) { const h = await loadHandLandmarker(); if (mode !== m) { await h.setOptions({ runningMode: m }); mode = m; } return h; }
-export const detectVideo = (h, v, t) => h.detectForVideo(v, t).landmarks[0] || null;
-export const detectImage = (h, src) => h.detect(src).landmarks[0] || null;
+function largestHand(hands) {
+  return hands.reduce((best, hand) => {
+    if (!best) return hand;
+    const xs = hand.map(p => p.x), ys = hand.map(p => p.y);
+    const area = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+    const bx = best.map(p => p.x), by = best.map(p => p.y);
+    const bestArea = (Math.max(...bx) - Math.min(...bx)) * (Math.max(...by) - Math.min(...by));
+    return area > bestArea ? hand : best;
+  }, null);
+}
+export const detectVideo = (h, v, t) => largestHand(h.detectForVideo(v, t).landmarks || []);
+export const detectImage = (h, src) => largestHand(h.detect(src).landmarks || []);
 // wrist-relative, scale-normalised 63 values (identical to the trained pipeline)
 export function normalizeLandmarks(L) {
   const w = L[0], rel = L.slice(0, 21).map(p => ({ x: p.x - w.x, y: p.y - w.y, z: p.z - w.z }));
