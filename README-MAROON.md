@@ -17,7 +17,7 @@ Hand-landmark runtime and fonts load from the internet (jsdelivr, Google), so th
 ## Models
 The original alphabet model (`signaura-bengali-gru-v1.bin` + `.json`) remains available and intentionally exposes numeric class codes because its supplied artifact has no verified letter map.
 
-The site also includes `signaura-bangla-words-v1.json`, a compact browser model trained from 1,015 usable videos in the CC BY 4.0 [Word-Level Bangla Sign Language Video Dataset](https://figshare.com/articles/dataset/Word-Level_Bangla_Sign_Language_Gestures/26069647). It contains 51 labelled word meanings in Bengali and English. Gallery photo mode immediately shows the best word match in the selected language and marks low confidence so the user can provide a clearer image; live camera mode keeps the confidence guard.
+The site uses `signaura-bangla-image-ensemble-v2.json`, a browser image pipeline trained from 1,015 usable labelled samples in the CC BY 4.0 [Word-Level Bangla Sign Language Video Dataset](https://figshare.com/articles/dataset/Word-Level_Bangla_Sign_Language_Gestures/26069647). It blends a class-balanced Logistic Regression model with a 75-tree ExtraTrees model over 63 normalized hand-landmark features. A compact 2-channel hand-heatmap CNN was also benchmarked: random holdout 63.57%, signer-held-out 11.22%, so it was not selected for production. The selected ensemble reached random holdout 68.97% and signer-held-out 23.37%; the UI keeps confidence metadata and image-mode best-match warnings rather than claiming unrestricted translation.
 
 Dataset attribution: Md Shahidul Islam, Mahidul Islam Bhuiyan, and Arnop Singh Durjoy, Figshare DOI `10.6084/m9.figshare.26069647`.
 
