@@ -96,7 +96,7 @@
   <div class="steps">
     <div class="glass step"><div class="n">01</div><div><b data-en="Camera or photo" data-bn="ক্যামেরা বা ছবি"></b><span data-en="Phone camera, snapshot or gallery image" data-bn="ফোন ক্যামেরা, স্ন্যাপশট বা গ্যালারির ছবি"></span></div></div>
     <div class="glass step"><div class="n">02</div><div><b data-en="21 hand landmarks" data-bn="২১টি ল্যান্ডমার্ক"></b><span>MediaPipe Hand Landmarker</span></div></div>
-    <div class="glass step"><div class="n">03</div><div><b data-en="Image CNN" data-bn="ইমেজ CNN"></b><span data-en="MobileNetV3-Small ONNX model trained on 14 still-image word classes" data-bn="১৪টি স্থির-ছবির word class-এ train করা MobileNetV3-Small ONNX model"></span></div></div>
+    <div class="glass step"><div class="n">03</div><div><b data-en="Image CNN" data-bn="ইমেজ CNN"></b><span data-en="Guarded MobileNetV3-Small ONNX heads: 14 bilingual word classes plus 49 Bengali sign, letter and digit classes" data-bn="Guard সহ MobileNetV3-Small ONNX: ১৪টি bilingual word class এবং ৪৯টি Bengali sign, letter ও digit class"></span></div></div>
     <div class="glass step"><div class="n">04</div><div><b data-en="Bengali + English result" data-bn="বাংলা + English ফলাফল"></b><span data-en="Confidence and margin guard; uncertain images show Not sure" data-bn="Confidence ও margin guard; অনিশ্চিত ছবিতে Not sure দেখায়"></span></div></div>
   </div>
 </section>
@@ -114,14 +114,15 @@
   <div class="kick" data-en="DATASETS / 06" data-bn="ডেটাসেট / ০৬"></div>
   <h2 data-en="What it<br><em>learned from.</em>" data-bn="যা থেকে<br><em>শিখেছে।</em>"></h2>
   <div class="ds glass"><div class="av">১৪</div><div><b>Bangla-English Word Image Dataset</b><span>6,465 usable still images · 14 word classes</span></div><span class="tag ok">✓ trained</span></div>
-  <div class="ds glass"><div class="av">ব</div><div><b>RSBdSL38</b><span>10,874 still images · 38 alphabet/sign classes</span></div><span class="tag ok">✓ legacy fallback</span></div>
+  <div class="ds glass"><div class="av">ব</div><div><b>BDSL49</b><span>14,714 cropped still images · 49 Bengali alphabet, digit and special-sign classes · 14 contributors</span></div><span class="tag ok">✓ trained</span></div>
+  <div class="ds glass"><div class="av">ব</div><div><b>RSBdSL38</b><span>10,874 still images · 38 alphabet/sign classes</span></div><span class="tag ok">✓ reference</span></div>
 </section>
 
 <section class="reveal" id="s-end">
   <div class="kick" data-en="PRIVACY / 07" data-bn="প্রাইভেসি / ০৭"></div>
   <div class="shield">🛡️</div>
   <h2 data-en="Frames never<br><em>leave your phone.</em>" data-bn="ফ্রেম কখনো<br><em>ফোন ছাড়ে না।</em>"></h2>
-  <p class="lede" data-en="No upload, no server round-trip. Gallery photos and snapshots run through the local 14-class Bangla-English image CNN; low-confidence images are withheld as Not sure." data-bn="কোনো আপলোড নেই। Gallery photo ও snapshot local ১৪-class Bangla-English image CNN-এ চলে; confidence কম হলে উত্তর না দিয়ে Not sure দেখায়।"></p>
+  <p class="lede" data-en="No upload, no server round-trip. Gallery photos and snapshots run through local guarded word and Bengali sign CNNs; low-confidence or unsupported images are withheld as Not sure." data-bn="কোনো আপলোড নেই। Gallery photo ও snapshot local guard-করা word এবং Bengali sign CNN-এ চলে; confidence কম বা unsupported হলে উত্তর না দিয়ে Not sure দেখায়।"></p>
 </section>
 
 </main>

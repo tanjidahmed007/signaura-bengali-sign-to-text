@@ -4,6 +4,7 @@ import { SignAuraModel } from "./model.js";
 import { BanglaWordModel } from "./word-model.js";
 import { BanglaImageCNN } from "./image-cnn.js";
 import { BanglaWord14Model } from "./word14-onnx.js";
+import { Bdsl49Model } from "./bdsl49-onnx.js";
 import { loadHandLandmarker, setMode, detectVideo, detectImage, normalizeLandmarks, CONNECTIONS } from "./vision.js";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 let lang = "en";
@@ -54,6 +55,8 @@ const imageModelReady = BanglaImageCNN.load().then(m => { imageModel = m; return
 let word14Model = null;
 let word14ModelError = null;
 const word14ModelReady = BanglaWord14Model.load().then(m => { word14Model = m; return m; }).catch(e => { word14ModelError = e; return null; });
+let bdsl49Model = null;
+const bdsl49ModelReady = Bdsl49Model.load().then(m => { bdsl49Model = m; return m; }).catch(() => null);
 
 function fit(w, h) { view.style.setProperty("--ar", `${w}/${h}`); view.style.setProperty("--arn", w / h); ov.width = w; ov.height = h; }
 function clearMedia() {
@@ -130,14 +133,22 @@ async function analyseCanvas(cv) {
   ring = []; wordRing = [];
   if (word14Model) {
     const p = await word14Model.predictCanvas(cv);
-    p.imageBestMatch = p.accepted; lastWordPred = p; showWord(p); return p;
+    if (p.accepted) { p.imageBestMatch = true; lastWordPred = p; showWord(p); return p; }
   }
   if (!word14Model && word14ModelError) {
     say(`Word CNN unavailable: ${word14ModelError.message}`);
   }
-  if (imageModel) {
+  if (!word14Model && !bdsl49Model && imageModel) {
     const p = await imageModel.predictCanvas(cv);
     p.imageBestMatch = true; lastWordPred = p; showWord(p); return p;
+  }
+  if (bdsl49Model) {
+    const p = await bdsl49Model.predictCanvas(cv);
+    if (p.accepted) {
+      p.en = p.description || p.en;
+      p.imageBestMatch = true;
+      lastWordPred = p; showWord(p); return p;
+    }
   }
   if (!L) { $("#status").textContent = lang === "bn" ? "কোনো হাত পাওয়া যায়নি" : "No hand detected"; return null; }
   return inferWord(L, "image");
@@ -154,7 +165,7 @@ $("#img").onchange = async e => {
   const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement("canvas");
   cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k); cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
   fit(cv.width, cv.height); view.prepend(img); $("#ph").style.display = "none";
-  try { await word14ModelReady; await imageModelReady; await wordModelReady; await analyseCanvas(cv); say("Photo analysed locally: " + f.name); } catch (er) { say("Error: " + er.message); } e.target.value = "";
+  try { await word14ModelReady; await bdsl49ModelReady; await imageModelReady; await wordModelReady; await analyseCanvas(cv); say("Photo analysed locally: " + f.name); } catch (er) { say("Error: " + er.message); } e.target.value = "";
 };
 
 /* ---------- sentence, speak, copy, history ---------- */

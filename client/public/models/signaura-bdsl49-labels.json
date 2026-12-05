@@ -1,0 +1,376 @@
+{
+  "classes": [
+    {
+      "index": 0,
+      "class": "0",
+      "bn": "অ",
+      "en": "a",
+      "description": "Bengali letter অ"
+    },
+    {
+      "index": 1,
+      "class": "1",
+      "bn": "আ",
+      "en": "aa",
+      "description": "Bengali letter আ"
+    },
+    {
+      "index": 2,
+      "class": "2",
+      "bn": "ই",
+      "en": "i",
+      "description": "Bengali letter ই"
+    },
+    {
+      "index": 3,
+      "class": "3",
+      "bn": "উ",
+      "en": "u",
+      "description": "Bengali letter উ"
+    },
+    {
+      "index": 4,
+      "class": "4",
+      "bn": "এ",
+      "en": "e",
+      "description": "Bengali letter এ"
+    },
+    {
+      "index": 5,
+      "class": "5",
+      "bn": "ও",
+      "en": "O",
+      "description": "Bengali letter ও"
+    },
+    {
+      "index": 6,
+      "class": "6",
+      "bn": "ক",
+      "en": "k",
+      "description": "Bengali letter ক"
+    },
+    {
+      "index": 7,
+      "class": "7",
+      "bn": "খ",
+      "en": "kh",
+      "description": "Bengali letter খ"
+    },
+    {
+      "index": 8,
+      "class": "8",
+      "bn": "গ",
+      "en": "g",
+      "description": "Bengali letter গ"
+    },
+    {
+      "index": 9,
+      "class": "9",
+      "bn": "ঘ",
+      "en": "gh",
+      "description": "Bengali letter ঘ"
+    },
+    {
+      "index": 10,
+      "class": "10",
+      "bn": "চ",
+      "en": "c",
+      "description": "Bengali letter চ"
+    },
+    {
+      "index": 11,
+      "class": "11",
+      "bn": "ছ",
+      "en": "ch",
+      "description": "Bengali letter ছ"
+    },
+    {
+      "index": 12,
+      "class": "12",
+      "bn": "জ",
+      "en": "j",
+      "description": "Bengali letter জ"
+    },
+    {
+      "index": 13,
+      "class": "13",
+      "bn": "ঝ",
+      "en": "jh",
+      "description": "Bengali letter ঝ"
+    },
+    {
+      "index": 14,
+      "class": "14",
+      "bn": "ট",
+      "en": "T",
+      "description": "Bengali letter ট"
+    },
+    {
+      "index": 15,
+      "class": "15",
+      "bn": "ঠ",
+      "en": "Th",
+      "description": "Bengali letter ঠ"
+    },
+    {
+      "index": 16,
+      "class": "16",
+      "bn": "ড",
+      "en": "D",
+      "description": "Bengali letter ড"
+    },
+    {
+      "index": 17,
+      "class": "17",
+      "bn": "ঢ",
+      "en": "Dh",
+      "description": "Bengali letter ঢ"
+    },
+    {
+      "index": 18,
+      "class": "18",
+      "bn": "ত",
+      "en": "tt",
+      "description": "Bengali letter ত"
+    },
+    {
+      "index": 19,
+      "class": "19",
+      "bn": "থ",
+      "en": "tth",
+      "description": "Bengali letter থ"
+    },
+    {
+      "index": 20,
+      "class": "20",
+      "bn": "দ",
+      "en": "dd",
+      "description": "Bengali letter দ"
+    },
+    {
+      "index": 21,
+      "class": "21",
+      "bn": "ধ",
+      "en": "ddh",
+      "description": "Bengali letter ধ"
+    },
+    {
+      "index": 22,
+      "class": "22",
+      "bn": "প",
+      "en": "o",
+      "description": "Bengali letter প"
+    },
+    {
+      "index": 23,
+      "class": "23",
+      "bn": "ফ",
+      "en": "f",
+      "description": "Bengali letter ফ"
+    },
+    {
+      "index": 24,
+      "class": "24",
+      "bn": "ব",
+      "en": "b",
+      "description": "Bengali letter ব"
+    },
+    {
+      "index": 25,
+      "class": "25",
+      "bn": "ভ",
+      "en": "bh",
+      "description": "Bengali letter ভ"
+    },
+    {
+      "index": 26,
+      "class": "26",
+      "bn": "ম",
+      "en": "m",
+      "description": "Bengali letter ম"
+    },
+    {
+      "index": 27,
+      "class": "27",
+      "bn": "য়",
+      "en": "y",
+      "description": "Bengali letter য়"
+    },
+    {
+      "index": 28,
+      "class": "28",
+      "bn": "র",
+      "en": "r",
+      "description": "Bengali letter র"
+    },
+    {
+      "index": 29,
+      "class": "29",
+      "bn": "ল",
+      "en": "l",
+      "description": "Bengali letter ল"
+    },
+    {
+      "index": 30,
+      "class": "30",
+      "bn": "ন",
+      "en": "n",
+      "description": "Bengali letter ন"
+    },
+    {
+      "index": 31,
+      "class": "31",
+      "bn": "স",
+      "en": "s",
+      "description": "Bengali letter স"
+    },
+    {
+      "index": 32,
+      "class": "32",
+      "bn": "হ",
+      "en": "h",
+      "description": "Bengali letter হ"
+    },
+    {
+      "index": 33,
+      "class": "33",
+      "bn": "ড়",
+      "en": "RR",
+      "description": "Bengali letter ড়"
+    },
+    {
+      "index": 34,
+      "class": "34",
+      "bn": "ং",
+      "en": "onusshor",
+      "description": "Bengali sign ং"
+    },
+    {
+      "index": 35,
+      "class": "35",
+      "bn": "ঃ",
+      "en": "bisorgo",
+      "description": "Bengali sign ঃ"
+    },
+    {
+      "index": 36,
+      "class": "36",
+      "bn": "০",
+      "en": "0",
+      "description": "Bengali digit ০"
+    },
+    {
+      "index": 37,
+      "class": "37",
+      "bn": "১",
+      "en": "1",
+      "description": "Bengali digit ১"
+    },
+    {
+      "index": 38,
+      "class": "38",
+      "bn": "২",
+      "en": "2",
+      "description": "Bengali digit ২"
+    },
+    {
+      "index": 39,
+      "class": "39",
+      "bn": "৩",
+      "en": "3",
+      "description": "Bengali digit ৩"
+    },
+    {
+      "index": 40,
+      "class": "40",
+      "bn": "৪",
+      "en": "4",
+      "description": "Bengali digit ৪"
+    },
+    {
+      "index": 41,
+      "class": "41",
+      "bn": "৫",
+      "en": "5",
+      "description": "Bengali digit ৫"
+    },
+    {
+      "index": 42,
+      "class": "42",
+      "bn": "৬",
+      "en": "6",
+      "description": "Bengali digit ৬"
+    },
+    {
+      "index": 43,
+      "class": "43",
+      "bn": "৭",
+      "en": "7",
+      "description": "Bengali digit ৭"
+    },
+    {
+      "index": 44,
+      "class": "44",
+      "bn": "৮",
+      "en": "8",
+      "description": "Bengali digit ৮"
+    },
+    {
+      "index": 45,
+      "class": "45",
+      "bn": "৯",
+      "en": "9",
+      "description": "Bengali digit ৯"
+    },
+    {
+      "index": 46,
+      "class": "46",
+      "bn": "্",
+      "en": "hoshon",
+      "description": "Bengali sign ্"
+    },
+    {
+      "index": 47,
+      "class": "47",
+      "bn": "space",
+      "en": "space",
+      "description": "space sign"
+    },
+    {
+      "index": 48,
+      "class": "48",
+      "bn": "ঞ",
+      "en": "nio",
+      "description": "Bengali letter ঞ"
+    }
+  ],
+  "input": {
+    "size": 224,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "threshold": {
+    "confidence": 0.45,
+    "margin": 0.17,
+    "validation_accepted_precision": 0.9800356506238859,
+    "validation_coverage": 0.9540816326530612
+  },
+  "metrics": {
+    "best_test_accuracy": 0.9595238095238096,
+    "images": 14714,
+    "train": 11774,
+    "test": 2940
+  },
+  "sources": [
+    "https://data.mendeley.com/datasets/k5yk4j8z8s/6",
+    "https://www.kaggle.com/datasets/hassan0008jhh/bdsl49-recognition-renamed-with-train-test-and-val"
+  ]
+}
