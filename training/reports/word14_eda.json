@@ -1,0 +1,141 @@
+{
+  "images": 6465,
+  "classes": 14,
+  "class_counts": {
+    "ami": 445,
+    "apni": 461,
+    "biscuit": 467,
+    "eat": 477,
+    "five": 475,
+    "four": 496,
+    "i_love_you": 269,
+    "money": 425,
+    "one": 472,
+    "packet": 411,
+    "sir": 531,
+    "three": 489,
+    "two": 540,
+    "weight": 507
+  },
+  "min_class": 269,
+  "max_class": 540,
+  "exact_duplicate_groups": 119,
+  "exact_duplicate_images": 120,
+  "dimensions": {
+    "(640, 640)": 6465
+  },
+  "modes": {
+    "RGB": 6465
+  },
+  "bad_files": [],
+  "sources": [
+    "https://data.mendeley.com/datasets/kyb87r9x2w/1"
+  ],
+  "five_fold_group_split": [
+    {
+      "fold": 1,
+      "train": 5172,
+      "validation": 1293,
+      "validation_class_counts": {
+        "ami": 89,
+        "apni": 92,
+        "biscuit": 94,
+        "eat": 96,
+        "five": 95,
+        "four": 99,
+        "i_love_you": 54,
+        "money": 85,
+        "one": 94,
+        "packet": 82,
+        "sir": 106,
+        "three": 97,
+        "two": 108,
+        "weight": 102
+      }
+    },
+    {
+      "fold": 2,
+      "train": 5172,
+      "validation": 1293,
+      "validation_class_counts": {
+        "ami": 89,
+        "apni": 92,
+        "biscuit": 93,
+        "eat": 95,
+        "five": 95,
+        "four": 99,
+        "i_love_you": 53,
+        "money": 85,
+        "one": 95,
+        "packet": 83,
+        "sir": 106,
+        "three": 98,
+        "two": 108,
+        "weight": 102
+      }
+    },
+    {
+      "fold": 3,
+      "train": 5172,
+      "validation": 1293,
+      "validation_class_counts": {
+        "ami": 89,
+        "apni": 93,
+        "biscuit": 93,
+        "eat": 95,
+        "five": 95,
+        "four": 99,
+        "i_love_you": 54,
+        "money": 85,
+        "one": 95,
+        "packet": 82,
+        "sir": 106,
+        "three": 98,
+        "two": 108,
+        "weight": 101
+      }
+    },
+    {
+      "fold": 4,
+      "train": 5172,
+      "validation": 1293,
+      "validation_class_counts": {
+        "ami": 89,
+        "apni": 92,
+        "biscuit": 94,
+        "eat": 96,
+        "five": 95,
+        "four": 99,
+        "i_love_you": 54,
+        "money": 85,
+        "one": 94,
+        "packet": 82,
+        "sir": 106,
+        "three": 98,
+        "two": 108,
+        "weight": 101
+      }
+    },
+    {
+      "fold": 5,
+      "train": 5172,
+      "validation": 1293,
+      "validation_class_counts": {
+        "ami": 89,
+        "apni": 92,
+        "biscuit": 93,
+        "eat": 95,
+        "five": 95,
+        "four": 100,
+        "i_love_you": 54,
+        "money": 85,
+        "one": 94,
+        "packet": 82,
+        "sir": 107,
+        "three": 98,
+        "two": 108,
+        "weight": 101
+      }
+    }
+  ]
+}

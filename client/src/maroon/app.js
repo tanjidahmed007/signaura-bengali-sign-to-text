@@ -35,7 +35,7 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   else if (e.target.id !== "s-studio") e.target.classList.remove("in");
 }), { root: feed, threshold: .3 });
 secs.forEach(s => io.observe(s));
-function count() { clearInterval(counter); let v = 0; counter = setInterval(() => { v = Math.min(82.06, v + 1.8); $("#acc").textContent = v.toFixed(2); if (v >= 82.06) clearInterval(counter); }, 22); }
+ function count() { clearInterval(counter); let v = 0; counter = setInterval(() => { v = Math.min(85.23, v + 1.8); $("#acc").textContent = v.toFixed(2); if (v >= 85.23) clearInterval(counter); }, 22); }
 const goTo = i => secs[Math.max(0, Math.min(secs.length - 1, i))].scrollIntoView({ behavior: "smooth" });
 $("#next").onclick = () => goTo(cur >= secs.length - 1 ? 0 : cur + 1);
 $("#go-studio").onclick = () => goTo(1);
@@ -174,11 +174,13 @@ $("#snap").onclick = async () => {
 };
 $("#img").onchange = async e => {
   const f = e.target.files[0]; if (!f) return; clearMedia(); say("Loading photo…");
-  const img = new Image(); img.src = URL.createObjectURL(f); await img.decode().catch(() => {});
+  const img = new Image(); img.src = URL.createObjectURL(f);
+  try { await img.decode(); } catch { lastWordPred = { imageCandidate: true, imageBestMatch: false, confidence: 0, modelName: "image loader" }; showWord(lastWordPred); say("Could not read this image. Please choose a valid JPG or PNG."); e.target.value = ""; return; }
+  if (!img.naturalWidth || !img.naturalHeight) { lastWordPred = { imageCandidate: true, imageBestMatch: false, confidence: 0, modelName: "image loader" }; showWord(lastWordPred); say("Could not read this image. Please choose a valid JPG or PNG."); e.target.value = ""; return; }
   const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement("canvas");
   cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k); cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
   fit(cv.width, cv.height); view.prepend(img); $("#ph").style.display = "none";
-  try { await word14ModelReady; await bdsl49ModelReady; await imageModelReady; await wordModelReady; await analyseCanvas(cv); say("Photo analysed locally: " + f.name); } catch (er) { say("Error: " + er.message); } e.target.value = "";
+  try { await word14ModelReady; await bdsl49ModelReady; await imageModelReady; await wordModelReady; await analyseCanvas(cv); say("Photo analysed locally: " + f.name); } catch (er) { lastWordPred = { imageCandidate: true, imageBestMatch: false, confidence: 0, modelName: "image analysis" }; showWord(lastWordPred); say("Could not analyse this image: " + er.message); } e.target.value = "";
 };
 
 /* ---------- sentence, speak, copy, history ---------- */
