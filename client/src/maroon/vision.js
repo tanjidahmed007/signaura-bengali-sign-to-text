@@ -6,10 +6,14 @@ export const CONNECTIONS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9
 let lm = null, mode = "VIDEO", loading = null;
 export function loadHandLandmarker() {
   if (!loading) loading = (async () => {
-    const { FilesetResolver, HandLandmarker } = await import(BUNDLE);
-    const fs = await FilesetResolver.forVisionTasks(WASM);
-    lm = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: TASK }, runningMode: "VIDEO", numHands: 2, minHandDetectionConfidence: .35, minHandPresenceConfidence: .35, minTrackingConfidence: .35 });
-    return lm;
+    try {
+      const { FilesetResolver, HandLandmarker } = await import(BUNDLE);
+      const fs = await FilesetResolver.forVisionTasks(WASM);
+      lm = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: TASK }, runningMode: "VIDEO", numHands: 2, minHandDetectionConfidence: .35, minHandPresenceConfidence: .35, minTrackingConfidence: .35 });
+      return lm;
+    } catch (e) {
+      throw new Error(`MediaPipe hand model load failed: ${e?.message || e}`);
+    }
   })().catch(e => { loading = null; throw e; });
   return loading;
 }
