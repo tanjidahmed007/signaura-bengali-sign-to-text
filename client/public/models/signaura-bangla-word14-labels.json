@@ -99,8 +99,8 @@
     ]
   },
   "threshold": {
-    "confidence": 0.8700000000000003,
-    "margin": 0.0,
+    "confidence": 0.75,
+    "margin": 0.25,
     "validation_accepted_precision": 0.9806451612903225,
     "validation_coverage": 0.3579676674364896
   },

@@ -82,8 +82,8 @@ function showPred(p) {
 }
 function showWord(p) {
   if (!p) { $("#meaning").textContent = "—"; $("#meaningMeta").textContent = lang === "bn" ? "ছবির sign/letter match-এর অপেক্ষায়" : "Image sign/letter match awaits"; return; }
-  const ok = p.confidence >= threshold, best = p.imageBestMatch, candidate = p.imageCandidate;
-  $("#meaning").textContent = ok || best ? (outputLang === "bn" ? p.bn : p.en) : (lang === "bn" ? "আবার চেষ্টা করো" : "Try again");
+  const candidate = p.imageCandidate, best = candidate ? Boolean(p.imageBestMatch) : false, ok = candidate ? best : p.confidence >= threshold;
+  $("#meaning").textContent = ok ? (outputLang === "bn" ? p.bn : p.en) : (lang === "bn" ? "আবার চেষ্টা করো" : "Try again");
   const warning = candidate && !best ? (lang === "bn" ? " · নিশ্চিত নয়, পরিষ্কার ছবি দিন" : " · not sure, try a clearer photo") : best && !ok ? (lang === "bn" ? " · কম confidence, পরিষ্কার ছবি দিন" : " · low confidence, try a clearer photo") : "";
   $("#meaningMeta").textContent = `${outputLang === "bn" ? "বাংলা" : "English"} · ${(p.confidence * 100).toFixed(0)}% · ${p.modelName || "local image model"}${warning}`;
   if (candidate) {
@@ -161,7 +161,7 @@ $("#img").onchange = async e => {
 let sent = [], hist = [];
 try { hist = JSON.parse(localStorage.getItem("sa-hist") || "[]"); } catch {}
 const okPred = () => lastPred && lastPred.confidence >= threshold;
-const okWord = () => lastWordPred && (lastWordPred.confidence >= threshold || lastWordPred.imageBestMatch);
+const okWord = () => lastWordPred && (lastWordPred.imageCandidate ? Boolean(lastWordPred.imageBestMatch) : lastWordPred.confidence >= threshold);
 function renderSent() { $("#sent").innerHTML = sent.map(l => `<span>${outputLang === "bn" ? toBn(l) : l}</span>`).join(""); }
 function renderHist() { $("#hist").innerHTML = hist.slice(0, 20).map(h => `<li><b>${code(h.l)}</b><span>${(h.c * 100).toFixed(0)}% · ${new Date(h.t).toLocaleTimeString()}</span></li>`).join("") || `<li>${lang === "bn" ? "এখনো কিছু সেভ হয়নি" : "Nothing saved yet"}</li>`; }
 const txt = () => sent.map(l => outputLang === "bn" ? toBn(l) : l).join(" ");
