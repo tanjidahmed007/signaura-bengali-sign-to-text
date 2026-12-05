@@ -34,7 +34,7 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   else if (e.target.id !== "s-studio") e.target.classList.remove("in");
 }), { root: feed, threshold: .3 });
 secs.forEach(s => io.observe(s));
-function count() { clearInterval(counter); let v = 0; counter = setInterval(() => { v = Math.min(77.97, v + 1.8); $("#acc").textContent = v.toFixed(2); if (v >= 77.97) clearInterval(counter); }, 22); }
+function count() { clearInterval(counter); let v = 0; counter = setInterval(() => { v = Math.min(82.06, v + 1.8); $("#acc").textContent = v.toFixed(2); if (v >= 82.06) clearInterval(counter); }, 22); }
 const goTo = i => secs[Math.max(0, Math.min(secs.length - 1, i))].scrollIntoView({ behavior: "smooth" });
 $("#next").onclick = () => goTo(cur >= secs.length - 1 ? 0 : cur + 1);
 $("#go-studio").onclick = () => goTo(1);
@@ -52,7 +52,8 @@ const wordModelReady = BanglaWordModel.load().then(m => { wordModel = m; return 
 let imageModel = null;
 const imageModelReady = BanglaImageCNN.load().then(m => { imageModel = m; return m; }).catch(() => null);
 let word14Model = null;
-const word14ModelReady = BanglaWord14Model.load().then(m => { word14Model = m; return m; }).catch(() => null);
+let word14ModelError = null;
+const word14ModelReady = BanglaWord14Model.load().then(m => { word14Model = m; return m; }).catch(e => { word14ModelError = e; return null; });
 
 function fit(w, h) { view.style.setProperty("--ar", `${w}/${h}`); view.style.setProperty("--arn", w / h); ov.width = w; ov.height = h; }
 function clearMedia() {
@@ -84,7 +85,7 @@ function showWord(p) {
   const ok = p.confidence >= threshold, best = p.imageBestMatch, candidate = p.imageCandidate;
   $("#meaning").textContent = ok || best ? (outputLang === "bn" ? p.bn : p.en) : (lang === "bn" ? "আবার চেষ্টা করো" : "Try again");
   const warning = candidate && !best ? (lang === "bn" ? " · নিশ্চিত নয়, পরিষ্কার ছবি দিন" : " · not sure, try a clearer photo") : best && !ok ? (lang === "bn" ? " · কম confidence, পরিষ্কার ছবি দিন" : " · low confidence, try a clearer photo") : "";
-  $("#meaningMeta").textContent = `${outputLang === "bn" ? "বাংলা" : "English"} · ${(p.confidence * 100).toFixed(0)}% · ${p.modelName || "51-word local model"}${warning}`;
+  $("#meaningMeta").textContent = `${outputLang === "bn" ? "বাংলা" : "English"} · ${(p.confidence * 100).toFixed(0)}% · ${p.modelName || "local image model"}${warning}`;
   if (candidate) {
     $("#code").textContent = best ? (outputLang === "bn" ? p.bn : p.en) : "?";
     $("#status").textContent = best ? (lang === "bn" ? "ছবির word match" : "Image word match") : (lang === "bn" ? "নিশ্চিত word match পাওয়া যায়নি" : "No verified word match");
@@ -130,6 +131,9 @@ async function analyseCanvas(cv) {
   if (word14Model) {
     const p = await word14Model.predictCanvas(cv);
     p.imageBestMatch = p.accepted; lastWordPred = p; showWord(p); return p;
+  }
+  if (!word14Model && word14ModelError) {
+    say(`Word CNN unavailable: ${word14ModelError.message}`);
   }
   if (imageModel) {
     const p = await imageModel.predictCanvas(cv);
