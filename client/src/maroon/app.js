@@ -3,6 +3,7 @@ import "./hand3d.js";
 import { SignAuraModel } from "./model.js";
 import { BanglaWordModel } from "./word-model.js";
 import { BanglaImageCNN } from "./image-cnn.js";
+import { BanglaWord14Model } from "./word14-onnx.js";
 import { loadHandLandmarker, setMode, detectVideo, detectImage, normalizeLandmarks, CONNECTIONS } from "./vision.js";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 let lang = "en";
@@ -50,6 +51,8 @@ SignAuraModel.load().then(m => { model = m; say("Model ready."); }).catch(() => 
 const wordModelReady = BanglaWordModel.load().then(m => { wordModel = m; return m; }).catch(() => null);
 let imageModel = null;
 const imageModelReady = BanglaImageCNN.load().then(m => { imageModel = m; return m; }).catch(() => null);
+let word14Model = null;
+const word14ModelReady = BanglaWord14Model.load().then(m => { word14Model = m; return m; }).catch(() => null);
 
 function fit(w, h) { view.style.setProperty("--ar", `${w}/${h}`); view.style.setProperty("--arn", w / h); ov.width = w; ov.height = h; }
 function clearMedia() {
@@ -78,13 +81,13 @@ function showPred(p) {
 }
 function showWord(p) {
   if (!p) { $("#meaning").textContent = "—"; $("#meaningMeta").textContent = lang === "bn" ? "ছবির sign/letter match-এর অপেক্ষায়" : "Image sign/letter match awaits"; return; }
-  const ok = p.confidence >= threshold, best = p.imageBestMatch;
+  const ok = p.confidence >= threshold, best = p.imageBestMatch, candidate = p.imageCandidate;
   $("#meaning").textContent = ok || best ? (outputLang === "bn" ? p.bn : p.en) : (lang === "bn" ? "আবার চেষ্টা করো" : "Try again");
-  const warning = best && !ok ? (lang === "bn" ? " · কম confidence, পরিষ্কার ছবি দিন" : " · low confidence, try a clearer photo") : "";
+  const warning = candidate && !best ? (lang === "bn" ? " · নিশ্চিত নয়, পরিষ্কার ছবি দিন" : " · not sure, try a clearer photo") : best && !ok ? (lang === "bn" ? " · কম confidence, পরিষ্কার ছবি দিন" : " · low confidence, try a clearer photo") : "";
   $("#meaningMeta").textContent = `${outputLang === "bn" ? "বাংলা" : "English"} · ${(p.confidence * 100).toFixed(0)}% · ${p.modelName || "51-word local model"}${warning}`;
-  if (best) {
-    $("#code").textContent = outputLang === "bn" ? p.bn : p.en;
-    $("#status").textContent = lang === "bn" ? "ছবির sign/letter match" : "Image sign/letter match";
+  if (candidate) {
+    $("#code").textContent = best ? (outputLang === "bn" ? p.bn : p.en) : "?";
+    $("#status").textContent = best ? (lang === "bn" ? "ছবির word match" : "Image word match") : (lang === "bn" ? "নিশ্চিত word match পাওয়া যায়নি" : "No verified word match");
   }
 }
 function infer(L) {
@@ -124,6 +127,10 @@ async function analyseCanvas(cv) {
   lastPred = null; showPred(null);
   fit(cv.width, cv.height); draw(L);
   ring = []; wordRing = [];
+  if (word14Model) {
+    const p = await word14Model.predictCanvas(cv);
+    p.imageBestMatch = p.accepted; lastWordPred = p; showWord(p); return p;
+  }
   if (imageModel) {
     const p = await imageModel.predictCanvas(cv);
     p.imageBestMatch = true; lastWordPred = p; showWord(p); return p;
@@ -143,7 +150,7 @@ $("#img").onchange = async e => {
   const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement("canvas");
   cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k); cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
   fit(cv.width, cv.height); view.prepend(img); $("#ph").style.display = "none";
-  try { await imageModelReady; await wordModelReady; await analyseCanvas(cv); say("Photo converted locally: " + f.name); } catch (er) { say("Error: " + er.message); } e.target.value = "";
+  try { await word14ModelReady; await imageModelReady; await wordModelReady; await analyseCanvas(cv); say("Photo analysed locally: " + f.name); } catch (er) { say("Error: " + er.message); } e.target.value = "";
 };
 
 /* ---------- sentence, speak, copy, history ---------- */

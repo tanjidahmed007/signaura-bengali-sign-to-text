@@ -1,0 +1,116 @@
+{
+  "classes": [
+    {
+      "index": 0,
+      "class": "ami",
+      "bn": "আমি",
+      "en": "I"
+    },
+    {
+      "index": 1,
+      "class": "apni",
+      "bn": "আপনি",
+      "en": "You"
+    },
+    {
+      "index": 2,
+      "class": "biscuit",
+      "bn": "বিস্কুট",
+      "en": "Biscuit"
+    },
+    {
+      "index": 3,
+      "class": "eat",
+      "bn": "খাওয়া",
+      "en": "Eat"
+    },
+    {
+      "index": 4,
+      "class": "five",
+      "bn": "পাঁচ",
+      "en": "Five"
+    },
+    {
+      "index": 5,
+      "class": "four",
+      "bn": "চার",
+      "en": "Four"
+    },
+    {
+      "index": 6,
+      "class": "i_love_you",
+      "bn": "আমি তোমাকে ভালোবাসি",
+      "en": "I love you"
+    },
+    {
+      "index": 7,
+      "class": "money",
+      "bn": "টাকা",
+      "en": "Money"
+    },
+    {
+      "index": 8,
+      "class": "one",
+      "bn": "এক",
+      "en": "One"
+    },
+    {
+      "index": 9,
+      "class": "packet",
+      "bn": "প্যাকেট",
+      "en": "Packet"
+    },
+    {
+      "index": 10,
+      "class": "sir",
+      "bn": "স্যার",
+      "en": "Sir"
+    },
+    {
+      "index": 11,
+      "class": "three",
+      "bn": "তিন",
+      "en": "Three"
+    },
+    {
+      "index": 12,
+      "class": "two",
+      "bn": "দুই",
+      "en": "Two"
+    },
+    {
+      "index": 13,
+      "class": "weight",
+      "bn": "ওজন",
+      "en": "Weight"
+    }
+  ],
+  "input": {
+    "size": 224,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "threshold": {
+    "confidence": 0.8700000000000003,
+    "margin": 0.0,
+    "validation_accepted_precision": 0.9806451612903225,
+    "validation_coverage": 0.3579676674364896
+  },
+  "metrics": {
+    "best_validation_accuracy": 0.836027713625866,
+    "images": 6465,
+    "train": 5166,
+    "validation": 1299
+  },
+  "sources": [
+    "https://data.mendeley.com/datasets/kyb87r9x2w/1"
+  ]
+}

@@ -32,5 +32,7 @@
 - [x] Bundle the Maroon stylesheet through Vite, remove unused duplicate public modules, and verify the static output and model assets under `dist/public`.
 - [x] Add a translation-output bar below the media controls with persistent English/Bangla options and apply it to detected sign/letter groups and sentence tools.
 - [x] Integrate the 10,874-image, 38-class, 36-signer RSBdSL38 model (CC BY-NC 4.0); document the 96.736% local test accuracy on 1,103 test images and clearly state that it recognizes static sign/letter groups, not words or sentences.
+- [x] Train and integrate a separate 14-class Bangla-English static word CNN from 6,465 still images (CC BY 4.0); exported ONNX validation accuracy 82.06%, with a 98.06%-precision abstention gate at 35.80% validation coverage.
+- [x] Make gallery/snapshot word output conservative: only accepted predictions are shown as words; uncertain or unsupported images show “Not sure”.
 - [x] Keep the earlier 51-word landmark ensemble as legacy/experimental documentation rather than presenting its 23.37% signer-held-out result as the new image model.
 - [x] Benchmark a compact hand-heatmap CNN with multi-frame extraction and class-balanced training; retain it as a documented benchmark because signer-held-out accuracy (11.22%) was below the selected ensemble (23.37%).

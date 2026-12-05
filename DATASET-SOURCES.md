@@ -1,5 +1,13 @@
 # SignAura model sources and scope
 
+## New primary bilingual word-photo model
+
+The word output path now uses a separately trained 14-class static-image CNN based on the **Real-Time Detection of Bangla Sign Language for Shopkeeper-Customer Communication** dataset. The source provides 6,480 still images covering 14 Bangla words/phrases with English meanings: I, You, Sir, Packet, Biscuit, Eat, One, Two, Three, Four, Five, Weight, Money, and I love you. The dataset page reports varied smartphones, lighting, backgrounds, and real-life conditions, and provides the paired Bangla/English meanings. It is available under CC BY 4.0 at [Mendeley DOI 10.17632/kyb87r9x2w.1](https://data.mendeley.com/datasets/kyb87r9x2w/1).
+
+The local preparation retained 6,465 usable images across the 14 labelled folders. A MobileNetV3-Small transfer-learning CNN was trained with balanced sampling, augmentation without horizontal flips, and a deterministic 80/20 validation split. The exported browser ONNX model measured **82.06% top-1 accuracy** on the 1,299-image validation split. Its calibrated abstention rule reached **98.06% precision on accepted validation predictions at 35.80% coverage**. The website therefore shows a word only when the calibrated rule accepts it; otherwise it shows “Not sure” rather than presenting the top class as fact. This model knows only these 14 word/phrase classes and cannot translate arbitrary Bengali or English words from an unseen sign.
+
+The browser assets are `client/public/models/signaura-bangla-word14-mobilenetv3.onnx`, `client/public/models/signaura-bangla-word14-labels.json`, and the local ONNX Runtime Web WASM asset under `client/public/ort/`. The 40-word Mendeley image collection at [DOI 10.17632/g322h7dt96.1](https://data.mendeley.com/datasets/g322h7dt96/1) was inspected, but it contains only 375 usable images across 40 classes, so it is not mixed into the primary model until a stronger validation protocol is completed.
+
 ## Primary production photo model: RSBdSL38
 
 Photo and snapshot mode now uses the official lightweight FP32 TFLite model from **RSBdSL38: A Robust Static Bangla Sign Language Dataset**.
