@@ -178,6 +178,7 @@ export default defineConfig({
       "@": path.resolve(import.meta.dirname, "client", "src"),
       "@shared": path.resolve(import.meta.dirname, "shared"),
       "@assets": path.resolve(import.meta.dirname, "attached_assets"),
+      "@tensorflow/tfjs-tflite": path.resolve(import.meta.dirname, "node_modules/@tensorflow/tfjs-tflite/dist/tf-tflite.es2017.js"),
     },
   },
   envDir: path.resolve(import.meta.dirname),

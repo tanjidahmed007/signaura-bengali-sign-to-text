@@ -10,8 +10,8 @@
 ## Snapshot and gallery conversion
 
 - [x] Let a user capture a photo from the live camera, preview it, detect landmarks, and convert it through the same trained model.
-- [x] Let a user choose an image from the phone gallery with an image file picker and convert it through the same local landmark + GRU pipeline.
-- [x] Let a user choose an image from the phone gallery and immediately show the best Bengali or English word match without uploading the media; low confidence is visibly marked for a clearer retry.
+- [x] Let a user choose an image from the phone gallery with an image file picker and convert it locally without uploading the media.
+- [x] Use the official RSBdSL38 static-image TFLite CNN for gallery photos and camera snapshots, returning a Bengali sign/letter group plus English label and confidence.
 - [x] Disable gallery video input while image translation is prioritized, and keep MediaPipe image-mode detection sequential with live camera inference.
 - [x] Show processing, no-hand, prediction, confidence, and clear/reset states; keep all selected images local to the device.
 
@@ -30,6 +30,7 @@
 
 - [x] Integrate the uploaded `SignAura-Maroon.zip` visual system as the final frontend, including responsive Reels-style sections, maroon/neon styling, interactive 3D hand canvas, camera capture, snapshot, image conversion, sentence tools, night mode, practice flow, and model-transparency messaging while retaining the trained browser model assets.
 - [x] Bundle the Maroon stylesheet through Vite, remove unused duplicate public modules, and verify the static output and model assets under `dist/public`.
-- [x] Add a translation-output bar below the media controls with persistent English/Bangla options, apply the selected format to detected codes and sentence tools, and connect it to the verified 51-word meaning model.
-- [x] Add a locally-run 51-word Bengali-English image model trained from the CC BY 4.0 open word-video dataset; apply the selected Logistic + 75-tree ExtraTrees ensemble to snapshots and gallery photos, while retaining the original numeric alphabet model. Photo mode always shows the best match and labels low confidence.
+- [x] Add a translation-output bar below the media controls with persistent English/Bangla options and apply it to detected sign/letter groups and sentence tools.
+- [x] Integrate the 10,874-image, 38-class, 36-signer RSBdSL38 model (CC BY-NC 4.0); document the 96.736% local test accuracy on 1,103 test images and clearly state that it recognizes static sign/letter groups, not words or sentences.
+- [x] Keep the earlier 51-word landmark ensemble as legacy/experimental documentation rather than presenting its 23.37% signer-held-out result as the new image model.
 - [x] Benchmark a compact hand-heatmap CNN with multi-frame extraction and class-balanced training; retain it as a documented benchmark because signer-held-out accuracy (11.22%) was below the selected ensemble (23.37%).

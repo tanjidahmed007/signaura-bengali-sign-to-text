@@ -1,36 +1,36 @@
-# SignAura translation model sources
+# SignAura model sources and scope
 
-## Word-level Bengali-English meanings
+## Primary production photo model: RSBdSL38
 
-The 51-word meaning model uses the open **Word-Level Bangla Sign Language Video Dataset** by Md Shahidul Islam, Mahidul Islam Bhuiyan, and Arnop Singh Durjoy.
+Photo and snapshot mode now uses the official lightweight FP32 TFLite model from **RSBdSL38: A Robust Static Bangla Sign Language Dataset**.
 
-- Dataset page: https://figshare.com/articles/dataset/Word-Level_Bangla_Sign_Language_Gestures/26069647
+- Dataset: https://data.mendeley.com/datasets/tgvmb2jsdb
+- DOI: https://doi.org/10.17632/tgvmb2jsdb.2
+- Official repository: https://github.com/saadbaust/rsbdsl38
+- Paper: https://arxiv.org/abs/2608.06252
+- License: **CC BY-NC 4.0**. This attribution is required and the dataset/model is not claimed to be commercially licensed.
+- Contents: **10,874 still images**, 38 canonical Bangla sign classes, 36 volunteers/signers, and expert-validated labels. The archive is split into 8,685 train, 1,086 validation, and 1,103 test images.
+- Browser asset: `client/public/models/signaura-rsbdsl38-fp32.tflite` with the verified output-order map in `client/public/models/signaura-rsbdsl38-labels-v1.json`.
+- Input: one RGB still image resized to 224×224 and normalized by dividing pixels by 255. No video frames are used for this model.
+- Official paper reports 96.37% in the single run and 95.72% ± 0.54% across multiple seeds. An independent local TFLite evaluation on the provided 1,103-image test split produced **96.736%** after correcting the Keras string-sorted class order.
+
+The 38 output groups map to the Bengali sign alphabet/characters, including grouped forms such as `ই/ঈ`, `উ/ঊ`, `জ/য`, `ব/ভ`, `শ/স/ষ`, and vowel/diacritic signs. The model therefore recognizes a **single static sign/letter group**. It is not a continuous Bengali word, sentence, or unrestricted sign-language translation model. A photo prediction must be interpreted within those 38 classes; it cannot honestly invent a word meaning for an arbitrary image.
+
+## Legacy 51-word experiment
+
+The repository retains the earlier landmark-based 51-word experiment for compatibility and comparison, but it is not the primary static-image CNN. It used the open **Word-Level Bangla Sign Language Video Dataset** by Md Shahidul Islam, Mahidul Islam Bhuiyan, and Arnop Singh Durjoy:
+
+- Dataset: https://figshare.com/articles/dataset/Word-Level_Bangla_Sign_Language_Gestures/26069647
 - DOI: https://doi.org/10.6084/m9.figshare.26069647
 - License: CC BY 4.0
-- Dataset description: 51 unique Bangla sign gestures, 1,020 videos, two signers, ten repetitions per signer/class.
-- Label file: `sign_labels.xlsx` from the dataset record.
-- Training extraction: 1,015 videos contained a usable MediaPipe hand landmark at the representative frame; 5 were skipped.
-- The image-only production export is `client/public/models/signaura-bangla-image-ensemble-v2.json`. It blends class-balanced Logistic Regression (40%) with a 75-tree ExtraTrees classifier (60%) over the same 63 normalized landmark features.
-- Validation of the selected compact ensemble: random held-out accuracy 68.97%; signer-held-out accuracy 23.37%. The UI shows the best image word match with confidence metadata and a clearer-photo warning.
-- A separate 2-channel 64×64 hand-heatmap CNN benchmark was trained from 5,006 sampled frames. It reached random held-out accuracy 63.57% but signer-held-out accuracy 11.22%, so it was retained as a benchmark and not shipped as the production classifier.
+- 1,020 videos, two signers, 51 gestures. Only 1,015 representative frames had usable landmarks.
+- Legacy export: `client/public/models/signaura-bangla-image-ensemble-v2.json`.
+- Random held-out accuracy: 68.97%; signer-held-out accuracy: 23.37%. These results are not used to advertise the new RSBdSL38 model.
 
-The dataset spreadsheet's two word columns have reversed headers in the published file. The exported model was checked against the actual values: class 1 is Bengali `বাজে গল্প বলা` and English `GOSSIP`.
+A separate 2-channel hand-heatmap CNN benchmark on sampled legacy frames reached 63.57% random holdout and 11.22% signer-held-out accuracy, so it was not shipped as production.
 
-## Alphabet model context
+## Alphabet/sequence limitation
 
-The original static alphabet artifact remains in the project as `signaura-bengali-gru-v1.*`. Its metadata contains 38 numeric classes (`0`–`37`) but no verified Bengali letter-name mapping, so the app continues to show numeric class codes for alphabet mode rather than guessing names.
+The older `signaura-bengali-gru-v1.*` artifacts remain available for the live landmark practice path and expose numeric classes because their supplied metadata did not provide a verified letter map. Live camera inference is retained as a legacy/experimental landmark path. Photo and snapshot inference use the static-image CNN above.
 
-The KU-BdSL source describes a static single-hand Bengali consonant dataset with 30 gesture classes covering 38 consonants and links to its Mendeley record:
-
-- Article/data description: https://pmc.ncbi.nlm.nih.gov/articles/PMC10700577/
-- Dataset record: https://data.mendeley.com/datasets/scpvm2nbkm/4
-
-## Sequence-model limitation
-
-The existing alphabet model has sequence length 1 and is not a word/sentence model. The browser image model receives one still image, extracts one hand's 63 normalized landmarks, and runs the compact Logistic + ExtraTrees ensemble. It supports the 51 labelled words from the open dataset; it does not claim unrestricted continuous sign-language sentence translation.
-
-For broader continuous translation, a separately labelled sequence dataset/model is required. One relevant research source is BdSLW60, which reports 60 Bangla sign words and 9,307 video trials:
-
-- Paper/dataset/code links: https://arxiv.org/abs/2402.08635
-- Reference code: https://github.com/hasanssl/BdSLW60_Code
-- The source notes that landmark extraction and sequence training are substantially heavier than the compact model used here.
+For broader continuous translation, a separately labelled static word-image or sequence dataset/model is required. Video-frame training is intentionally not part of the new RSBdSL38 image pipeline.

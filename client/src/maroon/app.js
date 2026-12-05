@@ -2,6 +2,7 @@ import "./styles.css";
 import "./hand3d.js";
 import { SignAuraModel } from "./model.js";
 import { BanglaWordModel } from "./word-model.js";
+import { BanglaImageCNN } from "./image-cnn.js";
 import { loadHandLandmarker, setMode, detectVideo, detectImage, normalizeLandmarks, CONNECTIONS } from "./vision.js";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 let lang = "en";
@@ -47,6 +48,8 @@ let model = null, wordModel = null, stream = null, raf = 0, live = false, lastPr
 const say = t => msg.textContent = t;
 SignAuraModel.load().then(m => { model = m; say("Model ready."); }).catch(() => say("Model files not found in /models. Landmarks will work; add the .bin/.json to see class codes (see README)."));
 const wordModelReady = BanglaWordModel.load().then(m => { wordModel = m; return m; }).catch(() => null);
+let imageModel = null;
+const imageModelReady = BanglaImageCNN.load().then(m => { imageModel = m; return m; }).catch(() => null);
 
 function fit(w, h) { view.style.setProperty("--ar", `${w}/${h}`); view.style.setProperty("--arn", w / h); ov.width = w; ov.height = h; }
 function clearMedia() {
@@ -74,14 +77,14 @@ function showPred(p) {
   $("#top3").innerHTML = idx.map(i => `<span>${outputLang === "bn" ? toBn(model.classes[i]) : model.classes[i]} · ${(p.probabilities[i] * 100).toFixed(0)}%</span>`).join("");
 }
 function showWord(p) {
-  if (!p) { $("#meaning").textContent = "—"; $("#meaningMeta").textContent = lang === "bn" ? "নির্ভরযোগ্য word match-এর অপেক্ষায়" : "Meaning awaits a confident word match"; return; }
+  if (!p) { $("#meaning").textContent = "—"; $("#meaningMeta").textContent = lang === "bn" ? "ছবির sign/letter match-এর অপেক্ষায়" : "Image sign/letter match awaits"; return; }
   const ok = p.confidence >= threshold, best = p.imageBestMatch;
   $("#meaning").textContent = ok || best ? (outputLang === "bn" ? p.bn : p.en) : (lang === "bn" ? "আবার চেষ্টা করো" : "Try again");
   const warning = best && !ok ? (lang === "bn" ? " · কম confidence, পরিষ্কার ছবি দিন" : " · low confidence, try a clearer photo") : "";
-  $("#meaningMeta").textContent = `${outputLang === "bn" ? "বাংলা" : "English"} · ${(p.confidence * 100).toFixed(0)}% · 51-word local model${warning}`;
+  $("#meaningMeta").textContent = `${outputLang === "bn" ? "বাংলা" : "English"} · ${(p.confidence * 100).toFixed(0)}% · ${p.modelName || "51-word local model"}${warning}`;
   if (best) {
     $("#code").textContent = outputLang === "bn" ? p.bn : p.en;
-    $("#status").textContent = lang === "bn" ? "ছবির word match" : "Image word match";
+    $("#status").textContent = lang === "bn" ? "ছবির sign/letter match" : "Image sign/letter match";
   }
 }
 function infer(L) {
@@ -120,8 +123,13 @@ async function analyseCanvas(cv) {
   const lm = await setMode("IMAGE"); const L = detectImage(lm, cv);
   lastPred = null; showPred(null);
   fit(cv.width, cv.height); draw(L);
+  ring = []; wordRing = [];
+  if (imageModel) {
+    const p = await imageModel.predictCanvas(cv);
+    p.imageBestMatch = true; lastWordPred = p; showWord(p); return p;
+  }
   if (!L) { $("#status").textContent = lang === "bn" ? "কোনো হাত পাওয়া যায়নি" : "No hand detected"; return null; }
-  ring = []; wordRing = []; return inferWord(L, "image");
+  return inferWord(L, "image");
 }
 $("#snap").onclick = async () => {
   const v = $("#view video"); if (!v || !live) return say("Start the live camera first.");
@@ -135,7 +143,7 @@ $("#img").onchange = async e => {
   const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement("canvas");
   cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k); cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
   fit(cv.width, cv.height); view.prepend(img); $("#ph").style.display = "none";
-  try { await wordModelReady; await analyseCanvas(cv); say("Photo converted to a word locally: " + f.name); } catch (er) { say("Error: " + er.message); } e.target.value = "";
+  try { await imageModelReady; await wordModelReady; await analyseCanvas(cv); say("Photo converted locally: " + f.name); } catch (er) { say("Error: " + er.message); } e.target.value = "";
 };
 
 /* ---------- sentence, speak, copy, history ---------- */

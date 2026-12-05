@@ -10,21 +10,19 @@ Hand-landmark runtime and fonts load from the internet (jsdelivr, Google), so th
 
 ## Features
 - Live camera with landmark overlay, real-time class code + confidence + top-3, smoothing
-- Snapshot and gallery photo word conversion. Nothing is uploaded; video input is currently disabled while image translation is prioritized.
+- Snapshot and gallery photo sign/letter conversion. Nothing is uploaded; video input is currently disabled while image translation is prioritized.
 - Tap-to-open tools: sentence builder, speak (Bengali voice), copy, history (saved on device), practice mode, confidence guard slider
 - EN / বাং toggle, progress bar, dots, keyboard arrows
 
 ## Models
 The original alphabet model (`signaura-bengali-gru-v1.bin` + `.json`) remains available and intentionally exposes numeric class codes because its supplied artifact has no verified letter map.
 
-The site uses `signaura-bangla-image-ensemble-v2.json`, a browser image pipeline trained from 1,015 usable labelled samples in the CC BY 4.0 [Word-Level Bangla Sign Language Video Dataset](https://figshare.com/articles/dataset/Word-Level_Bangla_Sign_Language_Gestures/26069647). It blends a class-balanced Logistic Regression model with a 75-tree ExtraTrees model over 63 normalized hand-landmark features. A compact 2-channel hand-heatmap CNN was also benchmarked: random holdout 63.57%, signer-held-out 11.22%, so it was not selected for production. The selected ensemble reached random holdout 68.97% and signer-held-out 23.37%; the UI keeps confidence metadata and image-mode best-match warnings rather than claiming unrestricted translation. Image/camera detection checks up to two hands and selects the largest detected hand, improving full-body and two-hand gallery photos without changing the one-hand training label space.
+Photo and snapshot mode uses the official RSBdSL38 FP32 TFLite image CNN: 10,874 still images, 38 canonical Bangla sign classes, 36 signers/volunteers, and expert-validated labels. The local evaluation is 96.736% on the 1,103-image test split; the paper reports 96.37% single-run and 95.72% ± 0.54% multi-seed. The source is [Mendeley RSBdSL38](https://data.mendeley.com/datasets/tgvmb2jsdb), DOI `10.17632/tgvmb2jsdb.2`, under CC BY-NC 4.0. This is static sign/letter-group recognition, not continuous word or sentence translation. Video frames are not used in this new photo model.
 
-Dataset attribution: Md Shahidul Islam, Mahidul Islam Bhuiyan, and Arnop Singh Durjoy, Figshare DOI `10.6084/m9.figshare.26069647`.
+Dataset attribution: RSBdSL38 authors and contributors, Mendeley DOI `10.17632/tgvmb2jsdb.2`, CC BY-NC 4.0. The earlier 51-word Figshare artifact remains documented as a legacy experiment only.
 
 ## Retrain for higher accuracy
-`training/train_signaura.py` (Kaggle/Colab): outlier removal -> stratified 70/10/20 split -> balance train set only -> GRU -> exports files for `models/`.
-90%+ is a target, not guaranteed. Only the printed TEST accuracy (20% held out) is the real number.
-Note: the dataset is static alphabet images; word/sentence signing (BdSLW60, IsharaKhobor) needs video sequences, which is a different model.
+The shipped RSBdSL38 asset is the official static-image TFLite model; the browser resizes each uploaded image to 224×224 and runs inference locally. Any future retraining must preserve signer-aware evaluation and the CC BY-NC 4.0 attribution. Accuracy is reported only for the documented 38-class test split, not as a claim of arbitrary real-world sentence translation.
 
 ## original-react-source/
 Your original React files, kept for reference.
