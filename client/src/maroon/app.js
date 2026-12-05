@@ -127,9 +127,8 @@ $("#stop").onclick = () => { clearMedia(); showPred(null); say("Stopped."); };
 
 /* ---------- snapshot / gallery photo ---------- */
 async function analyseCanvas(cv) {
-  const lm = await setMode("IMAGE"); const L = detectImage(lm, cv);
   lastPred = null; showPred(null);
-  fit(cv.width, cv.height); draw(L);
+  fit(cv.width, cv.height);
   ring = []; wordRing = [];
   if (word14Model) {
     const p = await word14Model.predictCanvas(cv);
@@ -150,7 +149,21 @@ async function analyseCanvas(cv) {
       lastWordPred = p; showWord(p); return p;
     }
   }
-  if (!L) { $("#status").textContent = lang === "bn" ? "কোনো হাত পাওয়া যায়নি" : "No hand detected"; return null; }
+  // Image CNNs do not need MediaPipe. Only load the hand detector for the
+  // optional landmark fallback after both guarded image heads abstain.
+  let L = null;
+  try {
+    const lm = await setMode("IMAGE");
+    L = detectImage(lm, cv);
+    draw(L);
+  } catch (e) {
+    say(`Hand detector unavailable; image CNN result only (${e.message})`);
+  }
+  if (!L) {
+    lastWordPred = { imageCandidate: true, imageBestMatch: false, confidence: 0, modelName: "guarded image models" };
+    showWord(lastWordPred);
+    return lastWordPred;
+  }
   return inferWord(L, "image");
 }
 $("#snap").onclick = async () => {
