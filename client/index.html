@@ -96,7 +96,7 @@
   <div class="steps">
     <div class="glass step"><div class="n">01</div><div><b data-en="Camera or photo" data-bn="ক্যামেরা বা ছবি"></b><span data-en="Phone camera, snapshot or gallery image" data-bn="ফোন ক্যামেরা, স্ন্যাপশট বা গ্যালারির ছবি"></span></div></div>
     <div class="glass step"><div class="n">02</div><div><b data-en="21 hand landmarks" data-bn="২১টি ল্যান্ডমার্ক"></b><span>MediaPipe Hand Landmarker</span></div></div>
-    <div class="glass step"><div class="n">03</div><div><b data-en="Image CNN" data-bn="ইমেজ CNN"></b><span data-en="Guarded MobileNetV3-Small ONNX heads: 14 bilingual word classes plus 49 Bengali sign, letter and digit classes" data-bn="Guard সহ MobileNetV3-Small ONNX: ১৪টি bilingual word class এবং ৪৯টি Bengali sign, letter ও digit class"></span></div></div>
+    <div class="glass step"><div class="n">03</div><div><b data-en="Image CNN ensemble" data-bn="ইমেজ CNN ensemble"></b><span data-en="Three guarded still-image heads: 14 bilingual words, 49 Bengali signs and 38 broader alphabet/sign groups" data-bn="তিনটি guard-করা still-image head: ১৪টি bilingual word, ৪৯টি Bengali sign এবং ৩৮টি broader alphabet/sign group"></span></div></div>
     <div class="glass step"><div class="n">04</div><div><b data-en="Bengali + English result" data-bn="বাংলা + English ফলাফল"></b><span data-en="Confidence and margin guard; uncertain images show Not sure" data-bn="Confidence ও margin guard; অনিশ্চিত ছবিতে Not sure দেখায়"></span></div></div>
   </div>
 </section>
@@ -115,7 +115,7 @@
   <h2 data-en="What it<br><em>learned from.</em>" data-bn="যা থেকে<br><em>শিখেছে।</em>"></h2>
   <div class="ds glass"><div class="av">১৪</div><div><b>Bangla-English Word Image Dataset</b><span>6,465 usable still images · 14 word classes</span></div><span class="tag ok">✓ trained</span></div>
   <div class="ds glass"><div class="av">ব</div><div><b>BDSL49</b><span>14,714 cropped still images · 49 Bengali alphabet, digit and special-sign classes · 14 contributors</span></div><span class="tag ok">✓ trained</span></div>
-  <div class="ds glass"><div class="av">ব</div><div><b>RSBdSL38</b><span>10,874 still images · 38 alphabet/sign classes</span></div><span class="tag ok">✓ reference</span></div>
+  <div class="ds glass"><div class="av">ব</div><div><b>RSBdSL38</b><span>10,874 still images · 38 alphabet/sign classes</span></div><span class="tag ok">✓ fallback CNN</span></div>
 </section>
 
 <section class="reveal" id="s-end">
