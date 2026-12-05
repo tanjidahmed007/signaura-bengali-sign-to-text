@@ -103,8 +103,9 @@ function showWord(p) {
   if (!p) { $("#meaning").textContent = "—"; $("#meaningMeta").textContent = lang === "bn" ? "ছবির sign/letter match-এর অপেক্ষায়" : "Image sign/letter match awaits"; return; }
   const candidate = p.imageCandidate, best = candidate ? Boolean(p.imageBestMatch) : false, ok = candidate ? best : p.confidence >= threshold;
   $("#meaning").textContent = ok ? (outputLang === "bn" ? p.bn : p.en) : (lang === "bn" ? "আবার চেষ্টা করো" : "Try again");
+  const near = !best && p.closest ? (lang === "bn" ? ` · কাছাকাছি match: ${p.closest.bn || p.closest.en} (${(p.closest.confidence * 100).toFixed(0)}%)` : ` · closest supported match: ${p.closest.en || p.closest.bn} (${(p.closest.confidence * 100).toFixed(0)}%)`) : "";
   const warning = candidate && !best ? (lang === "bn" ? " · নিশ্চিত নয়, পরিষ্কার ছবি দিন" : " · not sure, try a clearer photo") : best && !ok ? (lang === "bn" ? " · কম confidence, পরিষ্কার ছবি দিন" : " · low confidence, try a clearer photo") : "";
-  $("#meaningMeta").textContent = `${outputLang === "bn" ? "বাংলা" : "English"} · ${(p.confidence * 100).toFixed(0)}% · ${p.modelName || "local image model"}${warning}`;
+  $("#meaningMeta").textContent = `${outputLang === "bn" ? "বাংলা" : "English"} · ${(p.confidence * 100).toFixed(0)}% · ${p.modelName || "local image model"}${warning}${near}`;
   if (candidate) {
     $("#code").textContent = best ? (outputLang === "bn" ? p.bn : p.en) : "?";
     $("#status").textContent = best ? (lang === "bn" ? "ছবির word match" : "Image word match") : (lang === "bn" ? "নিশ্চিত word match পাওয়া যায়নি" : "No verified word match");
@@ -146,8 +147,10 @@ async function analyseCanvas(cv) {
   lastPred = null; showPred(null);
   fit(cv.width, cv.height);
   ring = []; wordRing = [];
+  let closest = null;
+  const keepClosest = p => { if (p && (!closest || p.confidence > closest.confidence)) closest = p; return p; };
   if (word14Model) {
-    const p = await word14Model.predictCanvas(cv);
+    const p = keepClosest(await word14Model.predictCanvas(cv));
     if (p.accepted) { p.imageBestMatch = true; lastWordPred = p; showWord(p); return p; }
   }
   if (!word14Model && word14ModelError) {
@@ -157,11 +160,11 @@ async function analyseCanvas(cv) {
   // after the word/sign heads abstain, even when those models loaded, but its
   // result is accepted only with a conservative confidence + margin guard.
   if (imageModel) {
-    const p = await imageModel.predictCanvas(cv);
+    const p = keepClosest(await imageModel.predictCanvas(cv));
     if (p.accepted) { p.imageBestMatch = true; lastWordPred = p; showWord(p); return p; }
   }
   if (bdsl49Model) {
-    const p = await bdsl49Model.predictCanvas(cv);
+    const p = keepClosest(await bdsl49Model.predictCanvas(cv));
     if (p.accepted) {
       p.en = p.description || p.en;
       p.imageBestMatch = true;
@@ -182,7 +185,7 @@ async function analyseCanvas(cv) {
     say(`Hand detector unavailable; image CNN result only (${errorText(e)})`);
   }
   if (!L) {
-    lastWordPred = { imageCandidate: true, imageBestMatch: false, confidence: 0, modelName: "guarded image models" };
+    lastWordPred = { imageCandidate: true, imageBestMatch: false, confidence: 0, closest, modelName: "guarded image models" };
     showWord(lastWordPred);
     return lastWordPred;
   }
