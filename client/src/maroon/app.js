@@ -61,6 +61,20 @@ const bdsl49ModelReady = Bdsl49Model.load().then(m => { bdsl49Model = m; return 
 const errorText = e => e?.message || String(e || "unknown error");
 
 function fit(w, h) { view.style.setProperty("--ar", `${w}/${h}`); view.style.setProperty("--arn", w / h); ov.width = w; ov.height = h; }
+function cropToHand(source, landmarks) {
+  if (!landmarks?.length) return null;
+  const w = source.width, h = source.height;
+  const xs = landmarks.map(p => p.x * w), ys = landmarks.map(p => p.y * h);
+  const minX = Math.max(0, Math.min(...xs)), maxX = Math.min(w, Math.max(...xs));
+  const minY = Math.max(0, Math.min(...ys)), maxY = Math.min(h, Math.max(...ys));
+  const pad = Math.max(maxX - minX, maxY - minY) * .28;
+  const side = Math.min(Math.max(maxX - minX, maxY - minY) + pad * 2, Math.max(w, h));
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  const sx = Math.max(0, Math.min(w - side, cx - side / 2)), sy = Math.max(0, Math.min(h - side, cy - side / 2));
+  const cv = document.createElement("canvas"); cv.width = Math.round(side); cv.height = Math.round(side);
+  cv.getContext("2d").drawImage(source, sx, sy, side, side, 0, 0, cv.width, cv.height);
+  return cv;
+}
 function clearMedia() {
   cancelAnimationFrame(raf); live = false; ring = []; wordRing = []; lastWordPred = null; showWord(null);
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
@@ -168,6 +182,18 @@ async function analyseCanvas(cv) {
     lastWordPred = { imageCandidate: true, imageBestMatch: false, confidence: 0, modelName: "guarded image models" };
     showWord(lastWordPred);
     return lastWordPred;
+  }
+  // The image CNNs were trained on hand-focused stills. If the original
+  // photo contains a lot of background, use detected landmarks to make a
+  // second, hand-focused CNN pass before falling back to landmark classes.
+  const handCv = cropToHand(cv, L);
+  if (handCv && word14Model) {
+    const p = await word14Model.predictCanvas(handCv);
+    if (p.accepted) { p.imageBestMatch = true; p.modelName += " · landmark hand crop"; lastWordPred = p; showWord(p); return p; }
+  }
+  if (handCv && bdsl49Model) {
+    const p = await bdsl49Model.predictCanvas(handCv);
+    if (p.accepted) { p.en = p.description || p.en; p.imageBestMatch = true; p.modelName += " · landmark hand crop"; lastWordPred = p; showWord(p); return p; }
   }
   return inferWord(L, "image");
 }
