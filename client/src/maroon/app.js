@@ -153,9 +153,12 @@ async function analyseCanvas(cv) {
   if (!word14Model && word14ModelError) {
     say(`Word CNN unavailable: ${errorText(word14ModelError)}`);
   }
-  if (!word14Model && !bdsl49Model && imageModel) {
+  // RSBdSL38 is the broader 38-class still-image head. It must still run
+  // after the word/sign heads abstain, even when those models loaded, but its
+  // result is accepted only with a conservative confidence + margin guard.
+  if (imageModel) {
     const p = await imageModel.predictCanvas(cv);
-    p.imageBestMatch = true; lastWordPred = p; showWord(p); return p;
+    if (p.accepted) { p.imageBestMatch = true; lastWordPred = p; showWord(p); return p; }
   }
   if (bdsl49Model) {
     const p = await bdsl49Model.predictCanvas(cv);

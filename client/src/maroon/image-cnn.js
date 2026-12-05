@@ -36,14 +36,17 @@ export class BanglaImageCNN {
     });
     const probabilities = Array.from(await output.data());
     output.dispose();
-    let index = 0;
-    probabilities.forEach((v, i) => { if (v > probabilities[index]) index = i; });
+    const order = probabilities.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+    const confidence = order[0][0], margin = order[0][0] - order[1][0], index = order[0][1];
     return {
       index,
       classNo: this.classes[index],
       bn: this.labelsBn[index],
       en: this.labelsEn[index],
-      confidence: probabilities[index],
+      confidence,
+      margin,
+      accepted: confidence >= .80 && margin >= .18,
+      imageCandidate: true,
       probabilities,
       modelName: "RSBdSL38 38-class image CNN",
     };

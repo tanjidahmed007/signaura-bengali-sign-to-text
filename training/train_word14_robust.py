@@ -26,7 +26,18 @@ train=[rows[i] for i in train_idx]; val=[rows[i] for i in val_idx]
 for r in rows: r['y']=ci[r['class']]
 print({'images':len(rows),'classes':len(classes),'train':len(train),'validation':len(val),'duplicate_groups':len(set(groups)),'train_counts':dict(Counter(r['class'] for r in train))},flush=True)
 mean,std=[.485,.456,.406],[.229,.224,.225]
-train_tf=transforms.Compose([transforms.Resize((256,256)),transforms.RandomResizedCrop(224,scale=(.78,1.0)),transforms.RandomRotation(12),transforms.ColorJitter(brightness=.25,contrast=.25,saturation=.14),transforms.RandomAffine(degrees=0,translate=(.06,.06),scale=(.92,1.05)),transforms.ToTensor(),transforms.Normalize(mean,std)])
+train_tf=transforms.Compose([
+ transforms.Resize((256,256)),
+ transforms.RandomResizedCrop(224,scale=(.68,1.0),ratio=(.90,1.10)),
+ transforms.RandomRotation(15),
+ transforms.RandomPerspective(distortion_scale=.16,p=.35),
+ transforms.RandomAffine(degrees=0,translate=(.10,.10),scale=(.88,1.08),shear=6),
+ transforms.ColorJitter(brightness=.32,contrast=.32,saturation=.20,hue=.025),
+ transforms.RandomGrayscale(p=.04),
+ transforms.RandomApply([transforms.GaussianBlur(kernel_size=3,sigma=(.1,1.2))],p=.18),
+ transforms.ToTensor(),transforms.Normalize(mean,std),
+ transforms.RandomErasing(p=.18,scale=(.015,.10),ratio=(.4,2.5),value='random')
+])
 val_tf=transforms.Compose([transforms.Resize((224,224)),transforms.ToTensor(),transforms.Normalize(mean,std)])
 class DS(Dataset):
  def __init__(self,rs,tf): self.rs,self.tf=rs,tf
@@ -37,7 +48,9 @@ class DS(Dataset):
   return self.tf(im),int(r['y'])
 trds,vads=DS(train,train_tf),DS(val,val_tf)
 counts=Counter(r['y'] for r in train); sampler=WeightedRandomSampler(torch.tensor([1/counts[r['y']] for r in train],dtype=torch.double),len(train),replacement=True)
-tr=DataLoader(trds,batch_size=64,sampler=sampler,num_workers=2); va=DataLoader(vads,batch_size=128,shuffle=False,num_workers=2)
+# PIL/torchvision augmentation can segfault in sandbox multiprocessing workers;
+# single-process loading is slower but deterministic and stable for retraining.
+tr=DataLoader(trds,batch_size=64,sampler=sampler,num_workers=0); va=DataLoader(vads,batch_size=128,shuffle=False,num_workers=0)
 model=mobilenet_v3_small(weights=MobileNet_V3_Small_Weights.DEFAULT); model.classifier[3]=nn.Linear(model.classifier[3].in_features,len(classes)); model.to(DEVICE)
 for p in model.features.parameters(): p.requires_grad=False
 opt=torch.optim.AdamW(model.classifier.parameters(),lr=1.5e-3,weight_decay=2e-4); loss_fn=nn.CrossEntropyLoss(label_smoothing=.08)
