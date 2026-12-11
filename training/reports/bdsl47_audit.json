@@ -1,0 +1,92 @@
+{
+  "root": "/home/ubuntu/signaura-data/bdsl47/raw-unrar/BdSL47 - A Complete Dataset of Signs in Bangla Sign Language (BdSL)",
+  "images": 32200,
+  "classes": {
+    "Sign 0": 1000,
+    "Sign 1": 1000,
+    "Sign 2": 1000,
+    "Sign 3": 1000,
+    "Sign 4": 1000,
+    "Sign 5": 1000,
+    "Sign 6": 1000,
+    "Sign 7": 1000,
+    "Sign 8": 1000,
+    "Sign 9": 1000,
+    "Sign 00": 600,
+    "Sign 01": 600,
+    "Sign 02": 600,
+    "Sign 03": 600,
+    "Sign 04": 600,
+    "Sign 05": 600,
+    "Sign 06": 600,
+    "Sign 07": 600,
+    "Sign 08": 600,
+    "Sign 09": 600,
+    "Sign 10": 600,
+    "Sign 11": 600,
+    "Sign 12": 600,
+    "Sign 13": 600,
+    "Sign 14": 600,
+    "Sign 15": 600,
+    "Sign 16": 600,
+    "Sign 17": 600,
+    "Sign 18": 600,
+    "Sign 19": 600,
+    "Sign 20": 600,
+    "Sign 21": 600,
+    "Sign 22": 600,
+    "Sign 23": 600,
+    "Sign 24": 600,
+    "Sign 25": 600,
+    "Sign 26": 600,
+    "Sign 27": 600,
+    "Sign 28": 600,
+    "Sign 29": 600,
+    "Sign 30": 600,
+    "Sign 31": 600,
+    "Sign 32": 600,
+    "Sign 33": 600,
+    "Sign 34": 600,
+    "Sign 35": 600,
+    "Sign 36": 600
+  },
+  "users": {
+    "User 01 (Female, 50)": 1000,
+    "User 02 (Female, 19)": 1000,
+    "User 03 (Male, 23)": 1000,
+    "User 04 (Male, 55)": 1000,
+    "User 05 (Female, 23)": 1000,
+    "User 06 (Female, 58)": 1000,
+    "User 07 (Male, 62)": 1000,
+    "User 08 (Male, 23)": 1000,
+    "User 09 (Female, 19)": 1000,
+    "User 10 (Male, 23)": 1000,
+    "User 04 - Female, 52": 3700,
+    "User 05 - Male, 24": 3700,
+    "User 06 - Female, 21": 3700,
+    "User 07 - Male, 14": 3700,
+    "User 08 - Male, 24": 3700,
+    "User 09 - Male, 26": 3700
+  },
+  "dimensions": {
+    "(640, 480)": 32200
+  },
+  "bad_count": 0,
+  "bad_examples": [],
+  "duplicate_groups": 4533,
+  "duplicate_images": 9108,
+  "duplicate_examples": [
+    [
+      "/home/ubuntu/signaura-data/bdsl47/raw-unrar/BdSL47 - A Complete Dataset of Signs in Bangla Sign Language (BdSL)/Bangla Sign Language Dataset - Sign Digits/User 01 (Female, 50)/Sign 0/Input Images/Sign 0 - Sample (18).jpg",
+      "/home/ubuntu/signaura-data/bdsl47/raw-unrar/BdSL47 - A Complete Dataset of Signs in Bangla Sign Language (BdSL)/Bangla Sign Language Dataset - Sign Digits/User 01 (Female, 50)/Sign 0/Input Images/Sign 0 - Sample (99).jpg"
+    ],
+    [
+      "/home/ubuntu/signaura-data/bdsl47/raw-unrar/BdSL47 - A Complete Dataset of Signs in Bangla Sign Language (BdSL)/Bangla Sign Language Dataset - Sign Digits/User 01 (Female, 50)/Sign 0/Input Images/Sign 0 - Sample (30).jpg",
+      "/home/ubuntu/signaura-data/bdsl47/raw-unrar/BdSL47 - A Complete Dataset of Signs in Bangla Sign Language (BdSL)/Bangla Sign Language Dataset - Sign Digits/User 01 (Female, 50)/Sign 0/Input Images/Sign 0 - Sample (38).jpg"
+    ],
+    [
+      "/home/ubuntu/signaura-data/bdsl47/raw-unrar/BdSL47 - A Complete Dataset of Signs in Bangla Sign Language (BdSL)/Bangla Sign Language Dataset - Sign Digits/User 01 (Female, 50)/Sign 1/Input Images/Sign 1 - Sample (1).jpg",
+      "/home/ubuntu/signaura-data/bdsl47/raw-unrar/BdSL47 - A Complete Dataset of Signs in Bangla Sign Language (BdSL)/Bangla Sign Language Dataset - Sign Letters/User 04 - Female, 52/Sign 03/Input Images/Sign 03 - Sample (20).jpg"
+    ]
+  ]
+}
