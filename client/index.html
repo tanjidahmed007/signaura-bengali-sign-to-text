@@ -96,7 +96,7 @@
   <div class="steps">
     <div class="glass step"><div class="n">01</div><div><b data-en="Camera or photo" data-bn="ক্যামেরা বা ছবি"></b><span data-en="Phone camera, snapshot or gallery image" data-bn="ফোন ক্যামেরা, স্ন্যাপশট বা গ্যালারির ছবি"></span></div></div>
     <div class="glass step"><div class="n">02</div><div><b data-en="21 hand landmarks" data-bn="২১টি ল্যান্ডমার্ক"></b><span>MediaPipe Hand Landmarker</span></div></div>
-    <div class="glass step"><div class="n">03</div><div><b data-en="Image CNN ensemble" data-bn="ইমেজ CNN ensemble"></b><span data-en="Three guarded still-image heads: 14 bilingual words, 49 Bengali signs and 38 broader alphabet/sign groups" data-bn="তিনটি guard-করা still-image head: ১৪টি bilingual word, ৪৯টি Bengali sign এবং ৩৮টি broader alphabet/sign group"></span></div></div>
+    <div class="glass step"><div class="n">03</div><div><b data-en="Image CNN ensemble" data-bn="ইমেজ CNN ensemble"></b><span data-en="Four guarded still-image heads: 14 bilingual words, 49 Bengali signs, 47 alphabet/digit signs and 38 broader sign groups" data-bn="চারটি guard-করা still-image head: ১৪টি bilingual word, ৪৯টি Bengali sign, ৪৭টি alphabet/digit sign এবং ৩৮টি broader sign group"></span></div></div>
     <div class="glass step"><div class="n">04</div><div><b data-en="Bengali + English result" data-bn="বাংলা + English ফলাফল"></b><span data-en="Confidence and margin guard; uncertain images show Not sure" data-bn="Confidence ও margin guard; অনিশ্চিত ছবিতে Not sure দেখায়"></span></div></div>
   </div>
 </section>
@@ -107,7 +107,7 @@
   <div class="ring"><svg viewBox="0 0 200 200"><defs><linearGradient id="g"><stop offset="0" stop-color="#ff3b5c"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs><circle class="bg" cx="100" cy="100" r="90"/><circle class="fg" cx="100" cy="100" r="90"/></svg><div><strong id="acc">0</strong><strong>%</strong><small data-en="EXPORTED VALIDATION TOP-1" data-bn="EXPORTED VALIDATION TOP-1"></small></div></div>
   <div class="stats"><div class="glass stat"><span>WORD CLASSES</span><b>14</b></div><div class="glass stat"><span>DUPLICATE-SAFE TOP-1</span><b>85.23%</b></div><div class="glass stat"><span>ACCEPTED PRECISION</span><b>98.31%</b></div></div>
   <div class="split"><span class="tr">TRAIN 5,172</span><span class="va">VAL 1,293</span><span class="te">COVERAGE 50.35%</span></div>
-  <p class="note" data-en="MobileNetV3-Small transfer-learning CNN with class-balanced sampling, augmentation and duplicate-safe grouped validation. Accepted validation precision was 98.31% at 50.35% coverage; unclear images are intentionally marked Not sure." data-bn="Class-balanced sampling, augmentation এবং duplicate-safe grouped validation সহ MobileNetV3-Small CNN। Accepted validation precision 98.31%, coverage 50.35%—তাই অস্পষ্ট ছবিতে ইচ্ছাকৃতভাবে Not sure দেখায়।"></p>
+  <p class="note" data-en="The word report above is for the 14-class bilingual model. The added BdSL47 MobileNetV3-Small CNN reached 94.97% duplicate-safe holdout top-1 and 98.05% accepted precision at 92.19% coverage; its verified digit outputs are translated, while alphabet classes remain numeric when the source mapping is not explicit. Unclear images are intentionally marked Not sure." data-bn="উপরের word report-টি ১৪-class bilingual model-এর। নতুন BdSL47 MobileNetV3-Small CNN duplicate-safe holdout-এ 94.97% top-1 এবং 92.19% coverage-এ 98.05% accepted precision পেয়েছে; verified digit output অনুবাদ হয়, কিন্তু source mapping স্পষ্ট না হলে alphabet class numeric থাকে। অস্পষ্ট ছবিতে ইচ্ছাকৃতভাবে Not sure দেখায়।"></p>
 </section>
 
 <section class="reveal" id="s-data">
@@ -116,6 +116,7 @@
   <div class="ds glass"><div class="av">১৪</div><div><b>Bangla-English Word Image Dataset</b><span>6,465 usable still images · 14 word classes</span></div><span class="tag ok">✓ trained</span></div>
   <div class="ds glass"><div class="av">ব</div><div><b>BDSL49</b><span>14,714 cropped still images · 49 Bengali alphabet, digit and special-sign classes · 14 contributors</span></div><span class="tag ok">✓ trained</span></div>
   <div class="ds glass"><div class="av">ব</div><div><b>RSBdSL38</b><span>10,874 still images · 38 alphabet/sign classes</span></div><span class="tag ok">✓ fallback CNN</span></div>
+  <div class="ds glass"><div class="av">৪৭</div><div><b>BdSL47 RGB</b><span>32,200 audited still images · 47 alphabet/digit classes · duplicate-safe 94.97% holdout top-1</span></div><span class="tag ok">✓ guarded CNN</span></div>
 </section>
 
 <section class="reveal" id="s-end">

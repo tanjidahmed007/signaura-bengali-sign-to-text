@@ -24,6 +24,14 @@ Photo and snapshot mode now uses the official lightweight FP32 TFLite model from
 
 The 38 output groups map to the Bengali sign alphabet/characters, including grouped forms such as `ই/ঈ`, `উ/ঊ`, `জ/য`, `ব/ভ`, `শ/স/ষ`, and vowel/diacritic signs. The model therefore recognizes a **single static sign/letter group**. It is not a continuous Bengali word, sentence, or unrestricted sign-language translation model. A photo prediction must be interpreted within those 38 classes; it cannot honestly invent a word meaning for an arbitrary image.
 
+## BdSL47 RGB alphabet/digit CNN expansion
+
+A new MobileNetV3-Small CNN was trained from the BdSL47 Zenodo archive at [https://zenodo.org/records/7067906](https://zenodo.org/records/7067906), with the paper at [https://pmc.ncbi.nlm.nih.gov/articles/PMC10700367/](https://pmc.ncbi.nlm.nih.gov/articles/PMC10700367/) and official code at [https://github.com/SMRayeed/BdSL47-Recognition](https://github.com/SMRayeed/BdSL47-Recognition). Only the archive's RGB `Input Images` were used; MediaPipe output images and CSVs were excluded. The local audit found 32,200 valid 640x480 images, zero corrupt files, 47 numeric classes, 4,533 exact duplicate groups, and 9,108 duplicate copies beyond the first.
+
+The new training run used balanced sampling, modest RGB augmentation, label smoothing, and a duplicate-group-safe StratifiedGroupKFold holdout. It trained from the extracted paths without making another dataset copy. On the 6,440-image holdout, raw top-1 accuracy was **94.97%** with macro F1 **95.25%**. The conservative confidence/margin guard achieved **98.05% precision at 92.19% accepted coverage** on that holdout. Class-wise F1 was strongest for many alphabet classes and weaker for some classes, including class 14 (0.77), 26 (0.81), 28 (0.78), and digit class 43 / digit 6 (0.83); these metrics are retained in `/home/ubuntu/signaura-data/bdsl47/bdsl47-rgb-model/evaluation.json`.
+
+The browser assets are `client/public/models/signaura-bdsl47-rgb.onnx`, `client/public/models/signaura-bdsl47-labels.json`, and `client/src/maroon/bdsl47-onnx.js`. The website routes this head after the existing word14, RSBdSL38, and BDSL49 guarded image heads. The verified archive folder mapping is class 37 through 46 to digits 0 through 9, so those outputs receive Bangla and English digit text. The official archive/repository inspected alphabet folders only as `sign 00` through `sign 36` and did not expose a complete Bengali character-name map; therefore the website intentionally displays a transparent numeric alphabet-class label instead of guessing a Bengali character. This model is a static alphabet/digit recognizer, not unrestricted Bengali word or sentence translation.
+
 ## Legacy 51-word experiment
 
 The repository retains the earlier landmark-based 51-word experiment for compatibility and comparison, but it is not the primary static-image CNN. It used the open **Word-Level Bangla Sign Language Video Dataset** by Md Shahidul Islam, Mahidul Islam Bhuiyan, and Arnop Singh Durjoy:
@@ -41,4 +49,4 @@ A separate 2-channel hand-heatmap CNN benchmark on sampled legacy frames reached
 
 The older `signaura-bengali-gru-v1.*` artifacts remain available for the live landmark practice path and expose numeric classes because their supplied metadata did not provide a verified letter map. Live camera inference is retained as a legacy/experimental landmark path. Photo and snapshot inference use the static-image CNN above.
 
-For broader continuous translation, a separately labelled static word-image or sequence dataset/model is required. Video-frame training is intentionally not part of the new RSBdSL38 image pipeline.
+For broader continuous translation, a separately labelled static word-image or sequence dataset/model is required. Video-frame training is intentionally not part of the new image pipeline.
